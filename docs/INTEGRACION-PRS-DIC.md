@@ -1,18 +1,22 @@
 # Integración de los PR de Data Incident Commander
 
-Instantánea de revisión: **2026-11-28**. Los PR de esta ronda son:
+> **Ronda cerrada el 2026-11-29.** API #4 y sitio #8 están fusionados en
+> `main` (`bd14c8a` y `d22a1b4`). El cierre, la evaluación bloqueada y el estado
+> de auditoría están en [`CIERRE-INTEGRACION-2026-11-29.md`](CIERRE-INTEGRACION-2026-11-29.md).
 
-| Repo | PR | Rama | Cabeza revisada | Base |
-|---|---|---:|---|---|
-| portfolio-api | #4 | `feat/dic-langgraph-agent` | `d7a06b1` | `ccb3b9f` (`main`) |
-| portafolio-hugo-aguilar | #8 | `feat/dic-agent-flow` | `4ec2cd6` | `a1ae6ac` (`main`) |
+Instantánea de revisión original: **2026-11-28**.
 
-Estado efectivo de las PR de auditoría el 2026-11-28:
+| Repo | PR | Rama | Integración | Base |
+|---|---|---|---:|---|
+| portfolio-api | #4 | `feat/dic-langgraph-agent` | `bd14c8a` en `main` | `ccb3b9f` |
+| portafolio-hugo-aguilar | #8 | `feat/dic-agent-flow` | `d22a1b4` en `main` | `a1ae6ac` |
+
+Estado efectivo de las PR de auditoría el 2026-11-29:
 
 | Repo | PR | Cabeza | Estado |
 |---|---|---|---|
-| portfolio-api | #3 | `70026ba` | abierta, CI `Dominio sin infraestructura` en fallo; requiere rebase |
-| portafolio-hugo-aguilar | #7 | `c61b68e` | abierta, `mergeable=false/dirty`, CI `Integridad del sitio` en fallo |
+| portfolio-api | #3 | `25c02cd` | abierta, clean, CI 4/4 success |
+| portafolio-hugo-aguilar | #7 | `e2aefa3` | abierta, clean, navegador en curso al cierre |
 
 Los SHA son la cabeza funcional revisada; la rama puede avanzar con commits de
 documentación posteriores.
@@ -21,8 +25,8 @@ PR de auditoría abiertos que tocan el mismo alcance:
 
 | Repo | PR | Rama | Cabeza revisada | Base |
 |---|---|---:|---|---|
-| portfolio-api | #3 | `audit/cierre-auditoria-2026-11-26` | `70026ba` | `ccb3b9f` |
-| portafolio-hugo-aguilar | #7 | `audit/cierre-auditoria-2026-11-26` | `c61b68e` | `3d420a1` |
+| portfolio-api | #3 | `audit/cierre-auditoria-2026-11-26` | `25c02cd` | `bd14c8a` |
+| portafolio-hugo-aguilar | #7 | `audit/cierre-auditoria-2026-11-26` | `e2aefa3` | `d22a1b4` |
 
 ## 1. Solapamiento real
 
