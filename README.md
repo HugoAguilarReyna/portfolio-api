@@ -689,6 +689,10 @@ abstención:
 - Límites propios: `LLM_ANALISTA_MAX_PASOS=6`,
   `LLM_ANALISTA_MAX_SEGUNDOS=60` y `LLM_ANALISTA_PRESUPUESTO_TOKENS=23000`.
   Una sola reserva de cuota por corrida y todas las llamadas por el cliente común.
+- La consulta real pública está **desactivada por omisión**
+  (`ANALISTA_CONSULTA_PUBLICA_HABILITADA=false`): el endpoint responde 503 antes
+  de reservar cuota o llamar al proveedor. La demo simulada del sitio funciona
+  sin proveedor y no depende del interruptor.
 - Ejemplo del contrato (la respuesta incluye `Cache-Control: no-store`):
 
 ```bash

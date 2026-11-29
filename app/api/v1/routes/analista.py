@@ -102,6 +102,15 @@ def query(
     """Valida el cuerpo antes de reservar cuota; nunca cachea la respuesta."""
     response.headers["Cache-Control"] = "no-store, max-age=0"
     response.headers["Pragma"] = "no-cache"
+    if not servicio.settings.analista_consulta_publica_habilitada:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=(
+                "La consulta real del Analista está desactivada en este "
+                "despliegue. La demo simulada del sitio sigue disponible."
+            ),
+            headers={"Cache-Control": "no-store, max-age=0"},
+        )
     try:
         return servicio.consultar(body.question)
     except ConsultaInvalida as exc:

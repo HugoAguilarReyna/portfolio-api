@@ -152,6 +152,12 @@ class Settings(BaseSettings):
     llm_analista_max_pasos: int = Field(default=6, ge=1, le=12)
     llm_analista_max_segundos: float = Field(default=60.0, ge=10.0, le=180.0)
     llm_analista_presupuesto_tokens: int = Field(default=23_000, ge=300, le=200_000)
+    #: Interruptor de la consulta real pública del analista. Apagado por
+    #: omisión: el endpoint sigue existiendo, pero responde 503 antes de
+    #: reservar cuota o llamar al proveedor. La demo simulada del sitio no
+    #: depende de este interruptor. Actívalo solo con credenciales y cuota
+    #: revisadas (ANALISTA_CONSULTA_PUBLICA_HABILITADA=true).
+    analista_consulta_publica_habilitada: bool = False
     #: Cuotas compartidas entre workers (base y colección dedicadas de la app).
     llm_limites_db: str = "portfolio_guard"
     llm_limites_coleccion: str = "llm_limites"

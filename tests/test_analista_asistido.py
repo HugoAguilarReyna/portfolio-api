@@ -53,6 +53,7 @@ def ajustes(**extra) -> Settings:
         "llm_analista_max_pasos": 6,
         "llm_analista_max_segundos": 60,
         "llm_analista_presupuesto_tokens": 23_000,
+        "analista_consulta_publica_habilitada": True,
     }
     base.update(extra)
     return Settings(**base)
@@ -716,12 +717,44 @@ def test_ruta_rechaza_pregunta_invalida_antes_de_llamar_al_proveedor(
     assert extra.status_code == 422
 
 
+def test_ruta_bloquea_consulta_publica_por_omision(tmp_path, monkeypatch) -> None:
+    """El interruptor de producción desactiva antes de cuota y proveedor."""
+    settings = ajustes(
+        analista_consulta_publica_habilitada=False,
+        nl_sql_db_path=str(tmp_path / "wdi-bloqueado.sqlite3"),
+    )
+    servicio = AnalistaAsistido(
+        settings,
+        BriefingBanxico(FakeDatabase(), settings),
+        CopilotoNlSql(None, settings),
+    )
+    monkeypatch.setattr(
+        cliente,
+        "post_chat",
+        lambda *a, **k: pytest.fail("la consulta desactivada no debe llamar al proveedor"),
+    )
+    app = FastAPI()
+    app.include_router(rutas.router, prefix="/api/v1")
+    app.dependency_overrides[rutas.get_analista_service] = lambda: servicio
+    http = TestClient(app)
+
+    respuesta = http.post(
+        "/api/v1/analista/query",
+        json={"question": "¿Qué decidió Banxico sobre la tasa?"},
+    )
+    assert respuesta.status_code == 503
+    assert "desactivada" in respuesta.json()["detail"]
+    assert respuesta.headers["Cache-Control"] == "no-store, max-age=0"
+    assert servicio.salud()["consulta_publica"]["habilitada"] is False
+
+
 def test_salud_y_herramientas_no_exponen_secretos(analista) -> None:
     salud = analista.salud()
     serializado = json.dumps(salud, ensure_ascii=False).lower()
     assert salud["estado_producto"] == "piloto-local"
     assert salud["solo_lectura"] is True
     assert salud["evidencia"]["vector_search"] is False
+    assert salud["consulta_publica"]["habilitada"] is True
     assert salud["mcp"]["publico"] is False
     assert "mongodb://" not in serializado
     assert "clave-ficticia" not in serializado

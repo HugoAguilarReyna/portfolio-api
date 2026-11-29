@@ -74,6 +74,16 @@ class AnalistaAsistido:
                 "mode": "langgraph-openai-tools",
                 "model": str(self.settings.llm_model) if self.llm_configurado else None,
             },
+            "consulta_publica": {
+                "habilitada": bool(
+                    self.settings.analista_consulta_publica_habilitada
+                ),
+                "nota": (
+                    "La demo simulada está disponible sin proveedor."
+                    if not self.settings.analista_consulta_publica_habilitada
+                    else "La consulta real usa cuota y proveedor compartidos."
+                ),
+            },
             "limites": {
                 "max_pasos": int(self.settings.llm_analista_max_pasos),
                 "max_segundos": float(self.settings.llm_analista_max_segundos),

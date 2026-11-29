@@ -276,8 +276,8 @@ python scripts/mcp_cliente_banxico.py --salida docs/evidencia-mcp.json
 node tools/verificar-agent-flow.mjs
 ```
 
-En la ejecución local: **551 passed, 11 skipped** en la suite completa; **51
-pruebas específicas** del agente/evaluación/presupuesto/MCP, **18 del analista
+En la ejecución local: **552 passed, 11 skipped** en la suite completa; **51
+pruebas específicas** del agente/evaluación/presupuesto/MCP, **19 del analista
 asistido** y **32 comprobaciones** del flujo de navegador del sitio. Las 11
 omisiones son pruebas de CNBV que requieren boletines reales descargados. El
 entorno de desarrollo requirió un shim local de pyOpenSSL por una incompatibilidad

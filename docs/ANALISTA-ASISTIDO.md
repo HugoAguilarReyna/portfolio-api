@@ -48,13 +48,13 @@ duplica el transporte, la cuota ni el presupuesto.
 | `app/analista/service.py` | caso de uso, salud y validación de la pregunta |
 | `app/api/v1/routes/analista.py` | `GET /health`, `GET /tools`, `POST /query` |
 | `app/config.py` | límites `LLM_ANALISTA_*` |
-| `tests/test_analista_asistido.py` | 18 pruebas de los cuatro casos, rechazos, límites y spans |
+| `tests/test_analista_asistido.py` | 19 pruebas de los cuatro casos, rechazos, límites y spans |
 | `scripts/evaluar_analista_simulado.py` | evidencia reproducible de los cuatro casos |
 | `scripts/evaluar_analista_real.py` | corrida real preparada, acotada a USD 0.50; **no ejecutada** |
 | `docs/evidencia-analista-simulado.json` | trazas, eventos y procedencia de la simulación |
 | `docs/evidencia-phoenix-analista.json` | recepción real en Phoenix local: 4 trazas y 17 spans sanitizados |
 | `dist/dashboards/analista-asistido/` (sitio) | UI local: entrada, cuatro casos, flujo y fuentes separadas |
-| `tools/verificar-analista-demo.mjs` (sitio) | 77 comprobaciones de navegador y capturas a 390/1440 |
+| `tools/verificar-analista-demo.mjs` (sitio) | 80 comprobaciones de navegador y capturas a 390/1440 |
 | `artifacts/analista-demo/` (sitio) | capturas de los cuatro casos y de los estados de API |
 
 ## 2. Contrato de salida
@@ -99,6 +99,12 @@ sigue pendiente de evaluación.
   cuerpo se normaliza y se exige entre 5 y 500 caracteres, sin campos de más;
   una pregunta inválida responde 422 **antes** de reservar cuota o llamar al
   proveedor. La respuesta lleva `Cache-Control: no-store, max-age=0`.
+- **Interruptor de consulta pública:** `ANALISTA_CONSULTA_PUBLICA_HABILITADA`
+  está en `false` por omisión. Con el interruptor apagado, una solicitud válida a
+  `POST /api/v1/analista/query` responde **503** antes de reservar cuota o llamar
+  al proveedor. La demo simulada del sitio no depende de este interruptor. No
+  cambia el comportamiento de DIC ni de las otras demos, que conservan sus
+  propias credenciales y variables.
 - Una reserva por corrida (`limites.reservar_run`) antes del grafo; todos los
   pasos usan `cliente.solicitar_chat`, por lo que comparten cuota y tope de salida.
 - `LLM_ANALISTA_MAX_PASOS=6`, `LLM_ANALISTA_MAX_SEGUNDOS=60` y
