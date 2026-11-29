@@ -407,7 +407,7 @@ python -m pip install -r requirements-dev.txt
 python -m pytest -q
 ```
 
-Estado verificado en el repositorio: **533 pruebas pasan y 11 se omiten**. Las
+Estado verificado en el repositorio: **549 pruebas pasan y 11 se omiten**. Las
 omisiones no son fallos ocultos: requieren los boletines reales de la CNBV en
 `data/cnbv/` (periodos 202410, 202409 y 202310) y lo declaran con ese motivo. Los
 archivos se obtienen con `python -m scripts.importar_cnbv --descargar`; no se
@@ -687,3 +687,4 @@ y con la base `atlas_comercial_local`. Se rechazan otros hosts remotos, URI SRV,
 puertos y bases en ese servicio. Los destinos de loopback de desarrollo siguen
 funcionando. El archivo `deploy/docker-compose.m5.yml` del sitio coloca MongoDB
 en una red interna sin puertos publicados y conserva sus datos en un volumen.
+

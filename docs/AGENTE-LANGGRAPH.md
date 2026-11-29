@@ -276,7 +276,7 @@ python scripts/mcp_cliente_banxico.py --salida docs/evidencia-mcp.json
 node tools/verificar-agent-flow.mjs
 ```
 
-En la ejecución local: **533 passed, 11 skipped** en la suite completa; **51
+En la ejecución local: **549 passed, 11 skipped** en la suite completa; **51
 pruebas específicas** del agente/evaluación/presupuesto/MCP y **32 comprobaciones**
 del flujo de navegador del sitio. Las 11 omisiones son pruebas de CNBV que requieren boletines
 reales descargados. El entorno de desarrollo requirió un shim local de pyOpenSSL
@@ -331,5 +331,6 @@ pero no se despliegan públicamente.
 - La interfaz etiqueta la traza como reproducción; un streaming SSE queda como
   siguiente mejora, no se presenta como hecho.
 - El linaje es una fixture declarada de la demo, no un catálogo corporativo.
+
 
 

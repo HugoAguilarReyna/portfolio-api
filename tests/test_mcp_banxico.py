@@ -42,6 +42,6 @@ def test_parametros_invalidos(consulta: str, limite: int) -> None:
 
 
 def test_herramienta_mcp_delega_en_la_logica_real() -> None:
-    resultado = server.banxico_buscar_fragmentos("inflación", 1)
+    resultado = server.banxico_buscar_fragmentos("tasa objetivo", 1)
     assert resultado["fragmentos"]
     assert len(resultado["fragmentos"]) == 1
