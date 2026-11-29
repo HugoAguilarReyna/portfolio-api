@@ -276,17 +276,19 @@ python scripts/mcp_cliente_banxico.py --salida docs/evidencia-mcp.json
 node tools/verificar-agent-flow.mjs
 ```
 
-En la ejecución local: **533 passed, 11 skipped** en la suite completa; **51
-pruebas específicas** del agente/evaluación/presupuesto/MCP y **32 comprobaciones**
-del flujo de navegador del sitio. Las 11 omisiones son pruebas de CNBV que requieren boletines
-reales descargados. El entorno de desarrollo requirió un shim local de pyOpenSSL
-por una incompatibilidad de la máquina, no del repositorio; CI instala las
-dependencias fijadas.
+En la ejecución local: **550 passed, 11 skipped** en la suite completa; **51
+pruebas específicas** del agente/evaluación/presupuesto/MCP, **17 del analista
+asistido** y **32 comprobaciones** del flujo de navegador del sitio. Las 11
+omisiones son pruebas de CNBV que requieren boletines reales descargados. El
+entorno de desarrollo requirió un shim local de pyOpenSSL por una incompatibilidad
+de la máquina, no del repositorio; CI instala las dependencias fijadas.
 
 ## 8. MCP: piloto local de Banxico
 
-«Analista asistido por IA» sigue siendo un caso **Próximamente**, pero el piloto
-MCP ya tiene un consumidor local separado. El servidor `app/mcp_banxico/server.py`
+«Analista asistido por IA» ya tiene un piloto local con su propio grafo
+([`ANALISTA-ASISTIDO.md`](ANALISTA-ASISTIDO.md)), pero **no** usa MCP: consume la
+recuperación directa de `BriefingBanxico`. El piloto MCP mantiene un consumidor
+local separado. El servidor `app/mcp_banxico/server.py`
 se ejecuta por **stdio** (no HTTP) y expone `banxico_buscar_fragmentos`, que
 reutiliza la recuperación léxica real de `BriefingBanxico`. El cliente
 `scripts/mcp_cliente_banxico.py` arranca el servidor, descubre la herramienta,
@@ -311,7 +313,8 @@ expone fuera de local. Contrato completo: [`MCP-ANALISTA.md`](MCP-ANALISTA.md).
 | **LangChain** | `app/incident_commander/herramientas.py` | `convert_to_openai_tool` sobre los siete modelos Pydantic; pruebas del catálogo | Esquemas de herramientas tipados y validados por el servidor | Nada adicional para este alcance |
 | **Presupuesto monetario** | `app/llm/presupuesto.py` + `cliente.post_chat` | `pytest tests/test_presupuesto_llm.py tests/test_eval_agente_dic.py` con transporte doblado | Reserva por POST con entrada, herramientas y salida; conciliación con `usage`; retención ante fallo ambiguo; tarifa desconocida sin solicitudes | Corrida real: faltan credenciales aisladas; no se inventó consumo |
 | **Arize Phoenix / OTel** | `app/incident_commander/observabilidad.py`, `grafo.py` y `compose.phoenix.yml` | `pytest tests/test_agente_langgraph.py`; dos corridas sintéticas con rutas distintas y reinicio del contenedor | Traza por corrida con spans `dic.run`, `dic.model` y `dic.tool.*`; atributos sanitizados, sin prompts ni argumentos | La corrida real con modelo queda pendiente de credenciales; las cifras de Phoenix son simuladas |
-| **MCP** | `app/mcp_banxico/server.py` + `scripts/mcp_cliente_banxico.py` | `python scripts/mcp_cliente_banxico.py --salida docs/evidencia-mcp.json` | Descubrimiento de `banxico_buscar_fragmentos`, invocación real con `BM-2026-11-05-TASA`, abstención y límite de 3 fragmentos; servidor stdio no público | Analista de producto, autenticación y aislamiento si se expone fuera de local |
+| **MCP** | `app/mcp_banxico/server.py` + `scripts/mcp_cliente_banxico.py` | `python scripts/mcp_cliente_banxico.py --salida docs/evidencia-mcp.json` | Descubrimiento de `banxico_buscar_fragmentos`, invocación real con `BM-2026-11-05-TASA`, abstención y límite de 3 fragmentos; servidor stdio no público | Consumidor de producto, autenticación y aislamiento si se expone fuera de local |
+| **Analista asistido** | `app/analista/grafo.py` + dos herramientas | `pytest tests/test_analista_asistido.py`; `python scripts/evaluar_analista_simulado.py` | Cuatro casos (Banxico, WDI, ambas, abstención), citas y cifras verificadas, límites y spans Phoenix sanitizados; simulación | Corrida real, UI y ficha pública |
 
 La tabla distingue lo ejecutado de lo pendiente. LangGraph y LangChain están
 integrados en el código y probados; Phoenix y MCP están verificados en local,

@@ -8,7 +8,7 @@ sobreviven a los reinicios.
 Decisiones de diseño:
 
 * **Reserva antes de llamar**: el cupo se toma en `cliente.post_chat`, el único
-  transporte que usan las seis demos. Si la reserva falla, no hay llamada.
+  transporte que usan las siete demos. Si la reserva falla, no hay llamada.
 * **Una llamada que falla sigue contando**: el proveedor pudo procesarla (y
   facturarla) antes de agotar el tiempo de espera; el objetivo es proteger el
   gasto, no premiar los fallos. Está documentado y probado.
