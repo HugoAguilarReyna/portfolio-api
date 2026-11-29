@@ -21,6 +21,7 @@ MongoDB Atlas. Sirve a los tableros que el portafolio publica:
 | **Briefing con evidencia · Banco de México** | Corpus versionable de dos publicaciones oficiales; recuperación léxica | `/api/v1/briefing-banxico/*` |
 | **Copiloto NL-to-SQL** | Snapshot WDI de México y SQLite de solo lectura | `/api/v1/copiloto-nl-sql/*` |
 | **Data Incident Commander** | Runs efímeros en memoria; sin persistencia | `/api/v1/incident-commander/*` |
+| **Analista asistido por IA** | Piloto local: Banxico + indicadores WDI; con demo local, sin producción | `/api/v1/analista/*` |
 
 La persistencia de los tableros es **una sola**: el clúster gratuito de MongoDB
 Atlas (512 MB, compartido con otros proyectos). La API no consulta BigQuery ni la
@@ -29,10 +30,10 @@ calcula fuera y con qué presupuesto está en
 `docs/ALMACENAMIENTO.md` (documento interno del monorepo, no publicado); el detalle de la
 conciliación de cada migración, en los documentos de cada tablero.
 
-> Dos demos nuevas no usan Atlas como almacén principal: el Copiloto NL-to-SQL
-> usa SQLite local de solo lectura (Atlas solo recibe metadatos opcionales) y
-> Data Incident Commander mantiene runs efímeros en memoria. Ninguna requiere
-> credenciales para funcionar.
+> Tres demos nuevas no usan Atlas como almacén principal: el Copiloto NL-to-SQL
+> usa SQLite local de solo lectura (Atlas solo recibe metadatos opcionales), Data
+> Incident Commander mantiene runs efímeros en memoria y el Analista asistido
+> combina el corpus local con SQLite. Ninguna requiere credenciales para funcionar.
 
 > El Briefing de Banco de México y el Copiloto NL-to-SQL pueden usar un modelo de
 > lenguaje opcional. Sin las variables `LLM_BASE_URL`, `LLM_API_KEY` y `LLM_MODEL`,
@@ -70,7 +71,7 @@ conciliación de cada migración, en los documentos de cada tablero.
 | Pydantic / pydantic-settings | 2.12.4 / 2.12.0 | Modelos y configuración |
 | PyMongo | 4.15.4 | Acceso a MongoDB (síncrono) |
 | openpyxl | 3.1.5 | Lectura de los boletines XLSX de la CNBV |
-| LangGraph / langchain-core | 1.2.4 / 1.4.0 | Grafo del agente supervisor del DIC |
+| LangGraph / langchain-core | 1.2.4 / 1.4.0 | Grafos del DIC y del analista |
 | OpenTelemetry / Phoenix | 1.45.2 / 22.1.0 | Trazas locales opcionales, apagadas por omisión |
 | MCP | 1.26.0 | Piloto local stdio de búsqueda de Banxico; no expuesto |
 | MongoDB | MongoDB Atlas, plan M0 (512 MB, compartido) | Base de datos documental |
@@ -110,6 +111,11 @@ configuran las tres variables del modelo; no usa embeddings ni búsqueda vectori
 │   │   ├── grafo.py              # estado, nodos, herramientas y paradas
 │   │   ├── herramientas.py       # catálogo Pydantic de solo lectura
 │   │   └── service.py            # escenarios, validaciones y recibos locales
+│   ├── analista/                 # piloto: Banxico + WDI con abstención
+│   │   ├── grafo.py              # estado LangGraph, límites y cierre
+│   │   ├── herramientas.py       # dos herramientas Pydantic de solo lectura
+│   │   ├── contrato.py           # citas literales y cifras contra filas
+│   │   └── observabilidad.py     # spans Phoenix propios, apagados por omisión
 │   ├── models/
 │   │   ├── filters.py            # filtros y orden permitido (validación)
 │   │   ├── responses.py          # contrato de salida (importes en centavos)
@@ -301,6 +307,14 @@ python -m scripts.verificar_cnbv     # 56.248 hechos conciliados, 0 discrepancia
 | POST | `/api/v1/incident-commander/runs/{run_id}/analysis` | Segunda opinión consultiva del modelo (no aprueba ni ejecuta) |
 | POST | `/api/v1/incident-commander/runs/{run_id}/agent` | Grafo LangGraph de solo lectura; `?flujo=determinista` para la línea base |
 
+**Analista asistido por IA · piloto local:**
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| GET | `/api/v1/analista/health` | Herramientas, límites, modelo y Phoenix; sin secretos |
+| GET | `/api/v1/analista/tools` | Contrato de las dos herramientas |
+| POST | `/api/v1/analista/query` | Cuerpo `{"question":"..."}`; una o ambas fuentes, claims con fuente o abstención |
+
 Contratos: `docs/CNBV-COMPARATIVO-BANCARIO.md` (documento interno del monorepo, no publicado)
 (datos reales) y [`docs/API-DASHBOARD-RENTABILIDAD.md`(documento interno del monorepo, no publicado)
 (dataset sintético de desarrollo). Instrucciones de las demos:
@@ -419,14 +433,15 @@ los snapshots públicos de las demos viven en `data/snapshots/`.
 
 ### Cuotas de uso y costo (consultas LLM)
 
-Las seis demos que consultan al modelo (Briefing Banxico, NL-to-SQL, Data
-Incident Commander, Kilómetro Cero, The Ripple Room y DockMind) comparten un
-único control, aplicado en `app/llm/cliente.py` (el transporte común): cualquier
-llamada pasa por la reserva de cupo **antes** de tocar el proveedor.
+Las siete demos que consultan al modelo (Briefing Banxico, NL-to-SQL, Data
+Incident Commander, Kilómetro Cero, The Ripple Room, DockMind y el piloto del
+Analista asistido) comparten un único control, aplicado en `app/llm/cliente.py`
+(el transporte común): cualquier llamada pasa por la reserva de cupo **antes** de
+tocar el proveedor.
 
 | Límite | Valor inicial | Variable |
 |---|---|---|
-| Consultas por visitante y día (compartido entre las seis demos) | 1 | `LLM_MAX_SOLICITUDES_POR_IP_DIA` |
+| Consultas por visitante y día (compartido entre las siete demos) | 1 | `LLM_MAX_SOLICITUDES_POR_IP_DIA` |
 | Consultas globales por día | 10 | `LLM_MAX_SOLICITUDES_DIA` |
 | Tokens de salida por consulta | 300 | `LLM_MAX_TOKENS` |
 | Tokens reservados por día | 3 000 | `LLM_MAX_TOKENS_DIA` |
@@ -449,12 +464,12 @@ llamada pasa por la reserva de cupo **antes** de tocar el proveedor.
 - El intervalo de 10 minutos es una protección adicional: con 1 consulta diaria
   por visitante, el límite diario ya es más estricto.
 - **Evaluador real con presupuesto monetario:** `scripts/evaluar_agente_dic.py`
-  activa `app/llm/presupuesto.py`; cada POST reserva una cota que incluye el
-  payload serializado (mensajes y esquemas de herramientas), un margen de
-  plantilla y el máximo de salida.
-  Se concilia con el `usage` del proveedor y se conserva ante timeout, 5xx o
-  respuesta sin uso. El tope duro es **USD 0.50** y un modelo sin tarifa
-  verificada hace **cero** solicitudes.
+  y `scripts/evaluar_analista_real.py` activan `app/llm/presupuesto.py`; cada POST
+  reserva una cota que incluye el payload serializado (mensajes y esquemas de
+  herramientas), un margen de plantilla y el máximo de salida. Se concilia con el
+  `usage` del proveedor y se conserva ante timeout, 5xx o respuesta sin uso. El
+  tope duro es **USD 0.50** y un modelo sin tarifa verificada hace **cero**
+  solicitudes.
 
 > Esta protección **no sustituye** el límite monetario del proyecto de OpenAI:
 > configúralo aparte (US$ 1/mes, alerta en US$ 0.50 y «Enforce a hard limit»). Es
@@ -650,6 +665,58 @@ El piloto MCP local está documentado en
 [`docs/MCP-ANALISTA.md`](docs/MCP-ANALISTA.md): servidor `stdio`, cliente separado
 y evidencia en `docs/evidencia-mcp.json`. No hay servidor MCP expuesto por HTTP.
 
+### Analista asistido por IA (piloto local)
+
+`POST /api/v1/analista/query` con cuerpo `{"question":"..."}` ejecuta un grafo
+LangGraph con **dos** herramientas de solo lectura: recuperación léxica de Banxico
+y la serie WDI con SQL de plantilla. La respuesta lleva `Cache-Control: no-store`.
+El modelo elige una, otra o ambas; tras cada resultado decide si necesita más
+evidencia. El cierre debe ser una respuesta con `claims` verificables o una
+abstención:
+
+```text
+{"answer": "...", "claims": [
+  {"kind": "documental", "chunk_id": "...", "quote": "cita literal"},
+  {"kind": "numerico", "indicator_code": "...", "year": 2022, "value": 7.9, "unit": "% anual"}
+]}
+{"abstain": true, "reason": "..."}
+```
+
+- Cada cita documental debe ser literal en un fragmento recuperado; cada cifra
+  debe coincidir con una fila SQL consultada. Una cita parafraseada o una cifra
+  inventada se rechaza y se pide corregir. Sin herramientas no se acepta una
+  respuesta; la abstención sí.
+- Límites propios: `LLM_ANALISTA_MAX_PASOS=6`,
+  `LLM_ANALISTA_MAX_SEGUNDOS=60` y `LLM_ANALISTA_PRESUPUESTO_TOKENS=23000`.
+  Una sola reserva de cuota por corrida y todas las llamadas por el cliente común.
+- La consulta real pública está **desactivada por omisión**
+  (`ANALISTA_CONSULTA_PUBLICA_HABILITADA=false`): el endpoint responde 503 antes
+  de reservar cuota o llamar al proveedor. La demo simulada del sitio funciona
+  sin proveedor y no depende del interruptor.
+- Ejemplo del contrato (la respuesta incluye `Cache-Control: no-store`):
+
+```bash
+curl -sS -D - -X POST http://127.0.0.1:8080/api/v1/analista/query \
+  -H 'Content-Type: application/json' \
+  -d '{"question":"¿Qué decidió Banxico sobre la tasa en noviembre de 2026?"}'
+```
+- La UI local está integrada en el PR del sitio (`feat/analista-asistido`), que
+  pasa la ficha a **En desarrollo**. No hay despliegue de producción ni corrida
+  real con modelo. La integración y sus límites están en
+  [`docs/ANALISTA-ASISTIDO.md`](docs/ANALISTA-ASISTIDO.md).
+- Evidencia simulada reproducible (sin red ni costo):
+
+```bash
+python scripts/evaluar_analista_simulado.py
+# 4 casos: Banxico solo, WDI solo, ambas herramientas y abstención.
+```
+
+Resultado: 3 casos completados, 1 abstención, 2 claims documentales, 2 numéricos,
+0 escrituras externas. El JSON incluye `provenance`, `traza` y eventos en
+[`docs/evidencia-analista-simulado.json`](docs/evidencia-analista-simulado.json).
+La corrida real (`scripts/evaluar_analista_real.py`) **no se ejecutó**: faltan
+credenciales y cuota; aborta antes de llamar y conserva el tope de USD 0.50.
+
 ### Piloto MCP local · Banxico
 
 `app/mcp_banxico/server.py` expone por **stdio** la herramienta
@@ -664,8 +731,9 @@ python scripts/mcp_cliente_banxico.py --salida docs/evidencia-mcp.json
 La evidencia observada incluye la herramienta descubierta, el fragmento real
 `BM-2026-11-05-TASA` y una abstención para una consulta sin coincidencias. El
 servidor no se publica. Faltan autenticación, aislamiento y límites de tasa si se
-expone fuera del proceso local; el consumidor de producto («Analista asistido por
-IA») sigue pendiente. El cliente se ejecutó localmente y la salida quedó en
+expone fuera del proceso local. El piloto del analista usa la recuperación
+directa de `BriefingBanxico`, no MCP; el consumidor MCP de producto sigue
+pendiente. El cliente se ejecutó localmente y la salida quedó en
 `docs/evidencia-mcp.json`.
 
 

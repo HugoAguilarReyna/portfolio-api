@@ -1,13 +1,17 @@
 # MCP en el portafolio · piloto local de Banxico
 
-**Fecha:** 27 de noviembre de 2026
+**Fecha:** 27 de noviembre de 2026 (actualizado el 29 de noviembre de 2026)
 **Estado:** piloto local implementado y verificado con un cliente MCP separado.
 **No** hay servidor MCP expuesto por HTTP ni integrado en la interfaz pública.
+El «Analista asistido por IA» ya tiene un piloto local de grafo
+([`ANALISTA-ASISTIDO.md`](ANALISTA-ASISTIDO.md)), pero **no** consume MCP: usa la
+recuperación directa de `BriefingBanxico`. MCP sigue siendo un experimento de
+transporte separado, sin consumidor de producto.
 
 ## Por qué un piloto local
 
-«Analista asistido por IA» sigue siendo un caso **Próximamente**, sin repositorio
-ni interfaz. Para no añadir una arquitectura sin consumidor, se implementó un
+«Analista asistido por IA» era un caso **Próximamente**, sin repositorio ni
+interfaz. Para no añadir una arquitectura sin consumidor, se implementó un
 **cliente MCP local separado** que usa la misma recuperación léxica real del
 Briefing de Banxico. El cliente arranca el servidor por `stdio`, hace
 descubrimiento de herramientas, invoca una búsqueda y comprueba una abstención.
@@ -100,11 +104,17 @@ Resultado local observado:
 
 ## Consumidor y pendientes
 
-El consumidor de producto sigue pendiente: «Analista asistido por IA» no existe
-todavía. El cliente local demuestra el caso de reutilización, no un producto
-terminado. Pendiente para una siguiente iteración:
+El piloto del analista ya existe, pero **no** usa MCP: su herramienta documental
+llama a `BriefingBanxico.recuperar()` en el mismo proceso. El cliente local
+demuestra el caso de reutilización y descubrimiento, no un producto terminado.
+Pendiente para una siguiente iteración:
 
-1. integrar el cliente en el flujo del analista;
+1. decidir si el analista necesita MCP (hoy no: añadiría un proceso y un
+   protocolo sin una necesidad de aislamiento demostrada);
 2. definir autenticación y aislamiento si el servidor deja de ser local;
 3. añadir una prueba con el corpus real en CI (hoy la prueba directa es local);
 4. medir latencia y tamaño de salida del cliente en el entorno de ejecución.
+
+La ficha pública del analista pasa a **En desarrollo** con la demo local y su
+evidencia simulada; no se declara producción ni corrida real. El detalle está en
+[`ANALISTA-ASISTIDO.md`](ANALISTA-ASISTIDO.md).

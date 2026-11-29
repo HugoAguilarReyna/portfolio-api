@@ -1,0 +1,701 @@
+{
+  "generado_en": "2026-11-29T03:05:55.782263+00:00",
+  "modo": "simulado",
+  "proveedor": "doble-determinista",
+  "modelo": "mock-analista-v1",
+  "llamadas_reales": 0,
+  "costo_usd": 0.0,
+  "phoenix": {
+    "phoenix": "desactivado",
+    "nota": "La exportación privada está apagada por omisión; si está activada, los trace_id de cada caso quedan en el resultado. Las pruebas cubren los spans con un exportador en memoria."
+  },
+  "corpus": {
+    "snapshot": "2026-11-15",
+    "chunks": 7,
+    "retrieval": "lexical"
+  },
+  "indicadores": {
+    "snapshot_date": "2026-11-15",
+    "observations": 21,
+    "engine": "sqlite-read-only"
+  },
+  "casos": [
+    {
+      "id": "banxico-solo",
+      "pregunta": "¿Qué decidió Banxico sobre la tasa en noviembre de 2026?",
+      "esperado": [
+        "buscar_evidencia_banxico"
+      ],
+      "modo_ejecucion": "simulado",
+      "resultado": {
+        "estado": "completado",
+        "abstencion": false,
+        "answer": "Banxico redujo la tasa objetivo a 6.25% en su anuncio de noviembre de 2026.",
+        "herramientas_usadas": [
+          "buscar_evidencia_banxico"
+        ],
+        "pasos": 2,
+        "llamadas_modelo": 2,
+        "llamadas_herramientas": 1,
+        "tokens_consumidos": 200,
+        "claims": [
+          {
+            "kind": "documental",
+            "chunk_id": "BM-2026-11-05-TASA",
+            "quote": "El 5 de noviembre de 2026, la Junta de Gobierno redujo en 25 puntos base el objetivo de la tasa interbancaria a un día, a 6.25%.",
+            "heading": "Decisión sobre la tasa",
+            "source": {
+              "source_id": "BM-2026-11-05",
+              "title": "Anuncio de Política Monetaria",
+              "date": "2026-11-05",
+              "kind": "Comunicado",
+              "url": "https://www.banxico.org.mx/publicaciones-y-prensa/anuncios-de-las-decisiones-de-politica-monetaria/%7B43236252-D06E-5231-27E8-058810A86A52%7D.pdf"
+            }
+          }
+        ],
+        "fuentes": [
+          {
+            "tipo": "documental",
+            "id": "BM-2026-11-05",
+            "titulo": "Anuncio de Política Monetaria",
+            "url": "https://www.banxico.org.mx/publicaciones-y-prensa/anuncios-de-las-decisiones-de-politica-monetaria/%7B43236252-D06E-5231-27E8-058810A86A52%7D.pdf",
+            "fecha": "2026-11-05",
+            "clase": "Comunicado"
+          }
+        ],
+        "cobertura": {
+          "documental": 1,
+          "numerica": 0
+        },
+        "solo_lectura": true,
+        "external_writes": 0,
+        "trace_id": null
+      },
+      "provenance": [
+        {
+          "kind": "documental",
+          "chunk_id": "BM-2026-11-05-TASA",
+          "quote": "El 5 de noviembre de 2026, la Junta de Gobierno redujo en 25 puntos base el objetivo de la tasa interbancaria a un día, a 6.25%.",
+          "literal_en_fragmento": true,
+          "source_url": "https://www.banxico.org.mx/publicaciones-y-prensa/anuncios-de-las-decisiones-de-politica-monetaria/%7B43236252-D06E-5231-27E8-058810A86A52%7D.pdf",
+          "source_title": "Anuncio de Política Monetaria"
+        }
+      ],
+      "checks": {
+        "herramientas_esperadas": true,
+        "estado_completado": true,
+        "claims_vinculados": true,
+        "sin_escrituras": true
+      },
+      "traza": [
+        {
+          "paso": 1,
+          "tipo": "herramienta",
+          "herramienta": "buscar_evidencia_banxico",
+          "evidencia_id": "banxico:BM-2026-11-05-TASA"
+        },
+        {
+          "paso": 2,
+          "tipo": "final",
+          "claims": 1
+        }
+      ],
+      "eventos": [
+        {
+          "seq": 1,
+          "tipo": "entrada",
+          "actor": "sistema",
+          "resumen": "Pregunta recibida; herramientas de solo lectura disponibles: Banxico e indicadores WDI.",
+          "duracion_ms": 62,
+          "paso": 0
+        },
+        {
+          "seq": 2,
+          "tipo": "modelo",
+          "actor": "modelo",
+          "resumen": "El modelo recibió la evidencia acumulada y eligió continuar.",
+          "duracion_ms": 62,
+          "paso": 1,
+          "tokens": 100
+        },
+        {
+          "seq": 3,
+          "tipo": "seleccion",
+          "actor": "modelo",
+          "resumen": "Herramienta elegida: buscar_evidencia_banxico.",
+          "duracion_ms": 62,
+          "paso": 1,
+          "herramienta": "buscar_evidencia_banxico"
+        },
+        {
+          "seq": 4,
+          "tipo": "herramienta",
+          "actor": "herramienta",
+          "resumen": "1 fragmento(s) recuperado(s): BM-2026-11-05-TASA.",
+          "duracion_ms": 62,
+          "paso": 1,
+          "herramienta": "buscar_evidencia_banxico",
+          "evidencia_id": "banxico:BM-2026-11-05-TASA",
+          "solo_lectura": true
+        },
+        {
+          "seq": 5,
+          "tipo": "resultado",
+          "actor": "herramienta",
+          "resumen": "Resultado devuelto al modelo y agregado a la evidencia.",
+          "duracion_ms": 62,
+          "paso": 1,
+          "herramienta": "buscar_evidencia_banxico",
+          "evidencia_id": "banxico:BM-2026-11-05-TASA"
+        },
+        {
+          "seq": 6,
+          "tipo": "modelo",
+          "actor": "modelo",
+          "resumen": "El modelo cerró la consulta con afirmaciones verificables.",
+          "duracion_ms": 62,
+          "paso": 2
+        },
+        {
+          "seq": 7,
+          "tipo": "validacion",
+          "actor": "servidor",
+          "resumen": "Citas literales y filas SQL verificadas contra la evidencia consultada en esta corrida.",
+          "duracion_ms": 62,
+          "paso": 2,
+          "estado_validacion": "aprobada"
+        },
+        {
+          "seq": 8,
+          "tipo": "respuesta",
+          "actor": "modelo",
+          "resumen": "Respuesta con 1 afirmación(es) y 1 fuente(s).",
+          "duracion_ms": 62,
+          "paso": 2
+        },
+        {
+          "seq": 9,
+          "tipo": "entrega",
+          "actor": "sistema",
+          "resumen": "Respuesta consultiva lista; ninguna acción fue ejecutada.",
+          "duracion_ms": 62,
+          "paso": 2,
+          "solo_lectura": true
+        }
+      ]
+    },
+    {
+      "id": "nl-sql-solo",
+      "pregunta": "¿En qué año fue mayor la inflación entre 2019 y 2025?",
+      "esperado": [
+        "consultar_indicador"
+      ],
+      "modo_ejecucion": "simulado",
+      "resultado": {
+        "estado": "completado",
+        "abstencion": false,
+        "answer": "La inflación anual más alta del periodo fue 7.90% en 2022.",
+        "herramientas_usadas": [
+          "consultar_indicador"
+        ],
+        "pasos": 2,
+        "llamadas_modelo": 2,
+        "llamadas_herramientas": 1,
+        "tokens_consumidos": 200,
+        "claims": [
+          {
+            "kind": "numerico",
+            "indicator_code": "FP.CPI.TOTL.ZG",
+            "indicator": "Inflación al consumidor",
+            "year": 2022,
+            "value": 7.8962761917,
+            "unit": "% anual",
+            "source": {
+              "indicator_code": "FP.CPI.TOTL.ZG",
+              "title": "Inflation, consumer prices (annual %) — Mexico",
+              "url": "https://data.worldbank.org/indicator/FP.CPI.TOTL.ZG?locations=MX",
+              "unit": "% anual"
+            }
+          }
+        ],
+        "fuentes": [
+          {
+            "tipo": "indicador",
+            "id": "FP.CPI.TOTL.ZG",
+            "titulo": "Inflation, consumer prices (annual %) — Mexico",
+            "url": "https://data.worldbank.org/indicator/FP.CPI.TOTL.ZG?locations=MX",
+            "unidad": "% anual"
+          }
+        ],
+        "cobertura": {
+          "documental": 0,
+          "numerica": 1
+        },
+        "solo_lectura": true,
+        "external_writes": 0,
+        "trace_id": null
+      },
+      "provenance": [
+        {
+          "kind": "numerico",
+          "indicator_code": "FP.CPI.TOTL.ZG",
+          "year": 2022,
+          "value": 7.8962761917,
+          "unit": "% anual",
+          "coincide_con_fila": true,
+          "source_url": "https://data.worldbank.org/indicator/FP.CPI.TOTL.ZG?locations=MX"
+        }
+      ],
+      "checks": {
+        "herramientas_esperadas": true,
+        "estado_completado": true,
+        "claims_vinculados": true,
+        "sin_escrituras": true
+      },
+      "traza": [
+        {
+          "paso": 1,
+          "tipo": "herramienta",
+          "herramienta": "consultar_indicador",
+          "evidencia_id": "serie:FP.CPI.TOTL.ZG:2019-2025"
+        },
+        {
+          "paso": 2,
+          "tipo": "final",
+          "claims": 1
+        }
+      ],
+      "eventos": [
+        {
+          "seq": 1,
+          "tipo": "entrada",
+          "actor": "sistema",
+          "resumen": "Pregunta recibida; herramientas de solo lectura disponibles: Banxico e indicadores WDI.",
+          "duracion_ms": 30,
+          "paso": 0
+        },
+        {
+          "seq": 2,
+          "tipo": "modelo",
+          "actor": "modelo",
+          "resumen": "El modelo recibió la evidencia acumulada y eligió continuar.",
+          "duracion_ms": 30,
+          "paso": 1,
+          "tokens": 100
+        },
+        {
+          "seq": 3,
+          "tipo": "seleccion",
+          "actor": "modelo",
+          "resumen": "Herramienta elegida: consultar_indicador.",
+          "duracion_ms": 30,
+          "paso": 1,
+          "herramienta": "consultar_indicador"
+        },
+        {
+          "seq": 4,
+          "tipo": "herramienta",
+          "actor": "herramienta",
+          "resumen": "El valor más alto del periodo fue 7.90 % anual para Inflación al consumidor en 2022.",
+          "duracion_ms": 30,
+          "paso": 1,
+          "herramienta": "consultar_indicador",
+          "evidencia_id": "serie:FP.CPI.TOTL.ZG:2019-2025",
+          "solo_lectura": true
+        },
+        {
+          "seq": 5,
+          "tipo": "resultado",
+          "actor": "herramienta",
+          "resumen": "Resultado devuelto al modelo y agregado a la evidencia.",
+          "duracion_ms": 30,
+          "paso": 1,
+          "herramienta": "consultar_indicador",
+          "evidencia_id": "serie:FP.CPI.TOTL.ZG:2019-2025"
+        },
+        {
+          "seq": 6,
+          "tipo": "modelo",
+          "actor": "modelo",
+          "resumen": "El modelo cerró la consulta con afirmaciones verificables.",
+          "duracion_ms": 30,
+          "paso": 2
+        },
+        {
+          "seq": 7,
+          "tipo": "validacion",
+          "actor": "servidor",
+          "resumen": "Citas literales y filas SQL verificadas contra la evidencia consultada en esta corrida.",
+          "duracion_ms": 30,
+          "paso": 2,
+          "estado_validacion": "aprobada"
+        },
+        {
+          "seq": 8,
+          "tipo": "respuesta",
+          "actor": "modelo",
+          "resumen": "Respuesta con 1 afirmación(es) y 1 fuente(s).",
+          "duracion_ms": 30,
+          "paso": 2
+        },
+        {
+          "seq": 9,
+          "tipo": "entrega",
+          "actor": "sistema",
+          "resumen": "Respuesta consultiva lista; ninguna acción fue ejecutada.",
+          "duracion_ms": 30,
+          "paso": 2,
+          "solo_lectura": true
+        }
+      ]
+    },
+    {
+      "id": "ambas-herramientas",
+      "pregunta": "¿Cómo se relacionan la decisión de tasa y la inflación de 2022?",
+      "esperado": [
+        "buscar_evidencia_banxico",
+        "consultar_indicador"
+      ],
+      "modo_ejecucion": "simulado",
+      "resultado": {
+        "estado": "completado",
+        "abstencion": false,
+        "answer": "Banxico redujo la tasa a 6.25% mientras la inflación anual de 2022 fue 7.90%.",
+        "herramientas_usadas": [
+          "buscar_evidencia_banxico",
+          "consultar_indicador"
+        ],
+        "pasos": 2,
+        "llamadas_modelo": 2,
+        "llamadas_herramientas": 2,
+        "tokens_consumidos": 200,
+        "claims": [
+          {
+            "kind": "documental",
+            "chunk_id": "BM-2026-11-05-TASA",
+            "quote": "El 5 de noviembre de 2026, la Junta de Gobierno redujo en 25 puntos base el objetivo de la tasa interbancaria a un día, a 6.25%.",
+            "heading": "Decisión sobre la tasa",
+            "source": {
+              "source_id": "BM-2026-11-05",
+              "title": "Anuncio de Política Monetaria",
+              "date": "2026-11-05",
+              "kind": "Comunicado",
+              "url": "https://www.banxico.org.mx/publicaciones-y-prensa/anuncios-de-las-decisiones-de-politica-monetaria/%7B43236252-D06E-5231-27E8-058810A86A52%7D.pdf"
+            }
+          },
+          {
+            "kind": "numerico",
+            "indicator_code": "FP.CPI.TOTL.ZG",
+            "indicator": "Inflación al consumidor",
+            "year": 2022,
+            "value": 7.8962761917,
+            "unit": "% anual",
+            "source": {
+              "indicator_code": "FP.CPI.TOTL.ZG",
+              "title": "Inflation, consumer prices (annual %) — Mexico",
+              "url": "https://data.worldbank.org/indicator/FP.CPI.TOTL.ZG?locations=MX",
+              "unit": "% anual"
+            }
+          }
+        ],
+        "fuentes": [
+          {
+            "tipo": "documental",
+            "id": "BM-2026-11-05",
+            "titulo": "Anuncio de Política Monetaria",
+            "url": "https://www.banxico.org.mx/publicaciones-y-prensa/anuncios-de-las-decisiones-de-politica-monetaria/%7B43236252-D06E-5231-27E8-058810A86A52%7D.pdf",
+            "fecha": "2026-11-05",
+            "clase": "Comunicado"
+          },
+          {
+            "tipo": "indicador",
+            "id": "FP.CPI.TOTL.ZG",
+            "titulo": "Inflation, consumer prices (annual %) — Mexico",
+            "url": "https://data.worldbank.org/indicator/FP.CPI.TOTL.ZG?locations=MX",
+            "unidad": "% anual"
+          }
+        ],
+        "cobertura": {
+          "documental": 1,
+          "numerica": 1
+        },
+        "solo_lectura": true,
+        "external_writes": 0,
+        "trace_id": null
+      },
+      "provenance": [
+        {
+          "kind": "documental",
+          "chunk_id": "BM-2026-11-05-TASA",
+          "quote": "El 5 de noviembre de 2026, la Junta de Gobierno redujo en 25 puntos base el objetivo de la tasa interbancaria a un día, a 6.25%.",
+          "literal_en_fragmento": true,
+          "source_url": "https://www.banxico.org.mx/publicaciones-y-prensa/anuncios-de-las-decisiones-de-politica-monetaria/%7B43236252-D06E-5231-27E8-058810A86A52%7D.pdf",
+          "source_title": "Anuncio de Política Monetaria"
+        },
+        {
+          "kind": "numerico",
+          "indicator_code": "FP.CPI.TOTL.ZG",
+          "year": 2022,
+          "value": 7.8962761917,
+          "unit": "% anual",
+          "coincide_con_fila": true,
+          "source_url": "https://data.worldbank.org/indicator/FP.CPI.TOTL.ZG?locations=MX"
+        }
+      ],
+      "checks": {
+        "herramientas_esperadas": true,
+        "estado_completado": true,
+        "claims_vinculados": true,
+        "sin_escrituras": true,
+        "dos_tipos_de_claim": true
+      },
+      "traza": [
+        {
+          "paso": 1,
+          "tipo": "herramienta",
+          "herramienta": "buscar_evidencia_banxico",
+          "evidencia_id": "banxico:BM-2026-11-05-TASA"
+        },
+        {
+          "paso": 1,
+          "tipo": "herramienta",
+          "herramienta": "consultar_indicador",
+          "evidencia_id": "serie:FP.CPI.TOTL.ZG:2022-2022"
+        },
+        {
+          "paso": 2,
+          "tipo": "final",
+          "claims": 2
+        }
+      ],
+      "eventos": [
+        {
+          "seq": 1,
+          "tipo": "entrada",
+          "actor": "sistema",
+          "resumen": "Pregunta recibida; herramientas de solo lectura disponibles: Banxico e indicadores WDI.",
+          "duracion_ms": 16,
+          "paso": 0
+        },
+        {
+          "seq": 2,
+          "tipo": "modelo",
+          "actor": "modelo",
+          "resumen": "El modelo recibió la evidencia acumulada y eligió continuar.",
+          "duracion_ms": 16,
+          "paso": 1,
+          "tokens": 100
+        },
+        {
+          "seq": 3,
+          "tipo": "seleccion",
+          "actor": "modelo",
+          "resumen": "Herramienta elegida: buscar_evidencia_banxico, consultar_indicador.",
+          "duracion_ms": 16,
+          "paso": 1,
+          "herramienta": "buscar_evidencia_banxico, consultar_indicador"
+        },
+        {
+          "seq": 4,
+          "tipo": "herramienta",
+          "actor": "herramienta",
+          "resumen": "1 fragmento(s) recuperado(s): BM-2026-11-05-TASA.",
+          "duracion_ms": 31,
+          "paso": 1,
+          "herramienta": "buscar_evidencia_banxico",
+          "evidencia_id": "banxico:BM-2026-11-05-TASA",
+          "solo_lectura": true
+        },
+        {
+          "seq": 5,
+          "tipo": "resultado",
+          "actor": "herramienta",
+          "resumen": "Resultado devuelto al modelo y agregado a la evidencia.",
+          "duracion_ms": 31,
+          "paso": 1,
+          "herramienta": "buscar_evidencia_banxico",
+          "evidencia_id": "banxico:BM-2026-11-05-TASA"
+        },
+        {
+          "seq": 6,
+          "tipo": "herramienta",
+          "actor": "herramienta",
+          "resumen": "En 2022, Inflación al consumidor: 7.90 % anual.",
+          "duracion_ms": 31,
+          "paso": 1,
+          "herramienta": "consultar_indicador",
+          "evidencia_id": "serie:FP.CPI.TOTL.ZG:2022-2022",
+          "solo_lectura": true
+        },
+        {
+          "seq": 7,
+          "tipo": "resultado",
+          "actor": "herramienta",
+          "resumen": "Resultado devuelto al modelo y agregado a la evidencia.",
+          "duracion_ms": 31,
+          "paso": 1,
+          "herramienta": "consultar_indicador",
+          "evidencia_id": "serie:FP.CPI.TOTL.ZG:2022-2022"
+        },
+        {
+          "seq": 8,
+          "tipo": "modelo",
+          "actor": "modelo",
+          "resumen": "El modelo cerró la consulta con afirmaciones verificables.",
+          "duracion_ms": 31,
+          "paso": 2
+        },
+        {
+          "seq": 9,
+          "tipo": "validacion",
+          "actor": "servidor",
+          "resumen": "Citas literales y filas SQL verificadas contra la evidencia consultada en esta corrida.",
+          "duracion_ms": 31,
+          "paso": 2,
+          "estado_validacion": "aprobada"
+        },
+        {
+          "seq": 10,
+          "tipo": "respuesta",
+          "actor": "modelo",
+          "resumen": "Respuesta con 2 afirmación(es) y 2 fuente(s).",
+          "duracion_ms": 31,
+          "paso": 2
+        },
+        {
+          "seq": 11,
+          "tipo": "entrega",
+          "actor": "sistema",
+          "resumen": "Respuesta consultiva lista; ninguna acción fue ejecutada.",
+          "duracion_ms": 31,
+          "paso": 2,
+          "solo_lectura": true
+        }
+      ]
+    },
+    {
+      "id": "abstencion",
+      "pregunta": "¿Cuál es la capital de Francia según Banxico?",
+      "esperado": [
+        "buscar_evidencia_banxico"
+      ],
+      "modo_ejecucion": "simulado",
+      "resultado": {
+        "estado": "abstencion",
+        "abstencion": true,
+        "answer": "El corpus de Banxico no contiene evidencia sobre la capital de Francia.",
+        "herramientas_usadas": [
+          "buscar_evidencia_banxico"
+        ],
+        "pasos": 2,
+        "llamadas_modelo": 2,
+        "llamadas_herramientas": 1,
+        "tokens_consumidos": 200,
+        "claims": [],
+        "fuentes": [],
+        "cobertura": {
+          "documental": 0,
+          "numerica": 0
+        },
+        "solo_lectura": true,
+        "external_writes": 0,
+        "trace_id": null
+      },
+      "provenance": [],
+      "checks": {
+        "herramientas_esperadas": true,
+        "abstencion": true,
+        "sin_afirmaciones": true,
+        "sin_escrituras": true
+      },
+      "traza": [
+        {
+          "paso": 1,
+          "tipo": "herramienta",
+          "herramienta": "buscar_evidencia_banxico",
+          "evidencia_id": "banxico:sin-coincidencias"
+        },
+        {
+          "paso": 2,
+          "tipo": "abstencion",
+          "motivo": "evidencia_insuficiente"
+        }
+      ],
+      "eventos": [
+        {
+          "seq": 1,
+          "tipo": "entrada",
+          "actor": "sistema",
+          "resumen": "Pregunta recibida; herramientas de solo lectura disponibles: Banxico e indicadores WDI.",
+          "duracion_ms": 15,
+          "paso": 0
+        },
+        {
+          "seq": 2,
+          "tipo": "modelo",
+          "actor": "modelo",
+          "resumen": "El modelo recibió la evidencia acumulada y eligió continuar.",
+          "duracion_ms": 15,
+          "paso": 1,
+          "tokens": 100
+        },
+        {
+          "seq": 3,
+          "tipo": "seleccion",
+          "actor": "modelo",
+          "resumen": "Herramienta elegida: buscar_evidencia_banxico.",
+          "duracion_ms": 15,
+          "paso": 1,
+          "herramienta": "buscar_evidencia_banxico"
+        },
+        {
+          "seq": 4,
+          "tipo": "herramienta",
+          "actor": "herramienta",
+          "resumen": "Sin fragmentos para esa consulta en el corpus cargado.",
+          "duracion_ms": 15,
+          "paso": 1,
+          "herramienta": "buscar_evidencia_banxico",
+          "evidencia_id": "banxico:sin-coincidencias",
+          "solo_lectura": true
+        },
+        {
+          "seq": 5,
+          "tipo": "resultado",
+          "actor": "herramienta",
+          "resumen": "Resultado devuelto al modelo y agregado a la evidencia.",
+          "duracion_ms": 15,
+          "paso": 1,
+          "herramienta": "buscar_evidencia_banxico",
+          "evidencia_id": "banxico:sin-coincidencias"
+        },
+        {
+          "seq": 6,
+          "tipo": "validacion",
+          "actor": "servidor",
+          "resumen": "Abstención aceptada: no se publican afirmaciones sin evidencia.",
+          "duracion_ms": 15,
+          "paso": 2,
+          "estado_validacion": "aprobada"
+        },
+        {
+          "seq": 7,
+          "tipo": "parada",
+          "actor": "servidor",
+          "resumen": "Sin respuesta: El corpus de Banxico no contiene evidencia sobre la capital de Francia.",
+          "duracion_ms": 15,
+          "paso": 2,
+          "motivo": "evidencia_insuficiente"
+        }
+      ]
+    }
+  ],
+  "resumen": {
+    "casos": 4,
+    "completados": 3,
+    "abstenciones": 1,
+    "claims_documentales": 2,
+    "claims_numericos": 2,
+    "escrituras_externas": 0
+  }
+}
