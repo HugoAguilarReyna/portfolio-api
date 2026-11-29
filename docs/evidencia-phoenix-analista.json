@@ -1,0 +1,297 @@
+{
+  "generado_en": "2026-11-29T03:06:23.8034529Z",
+  "proyecto": "portafolio-analista",
+  "endpoint": "http://127.0.0.1:6006/v1/traces",
+  "modo": "simulado",
+  "nota": "Trazas recibidas por Phoenix autoalojado desde el grafo del analista con transporte doblado; no hubo llamada a OpenAI.",
+  "trazas": [
+    {
+      "trace_id": "bd6c1cd6b4ecaa3de1d316c0a33b4701",
+      "token_count_total": 200,
+      "span_count": 4,
+      "spans": [
+        {
+          "name": "analista.run",
+          "span_kind": "AGENT",
+          "status_code": "OK",
+          "attributes": {
+            "analista.consulta_id": "53064de8b22e",
+            "analista.question_chars": 45,
+            "analista.calls_tools": 1,
+            "analista.mode": "simulado",
+            "analista.outcome": "abstencion",
+            "analista.calls_model": 2,
+            "analista.model": "mock-analista-v1",
+            "analista.tools_count": 1,
+            "analista.external_writes": 0,
+            "analista.read_only": true,
+            "analista.claims_documental": 0,
+            "analista.claims_numerico": 0,
+            "analista.tokens_total": 200,
+            "analista.tools_order": "buscar_evidencia_banxico",
+            "llm.token_count.total": 200
+          }
+        },
+        {
+          "name": "analista.model",
+          "span_kind": "LLM",
+          "status_code": "OK",
+          "attributes": {
+            "analista.final": true,
+            "analista.tools": "",
+            "analista.step": 2,
+            "llm.model_name": "mock-analista-v1",
+            "llm.token_count.completion": 30,
+            "llm.token_count.total": 100,
+            "llm.token_count.prompt": 70
+          }
+        },
+        {
+          "name": "analista.tool.buscar_evidencia_banxico",
+          "span_kind": "TOOL",
+          "status_code": "OK",
+          "attributes": {
+            "tool.name": "buscar_evidencia_banxico",
+            "analista.evidence_id": "banxico:sin-coincidencias",
+            "analista.summary": "Sin fragmentos para esa consulta en el corpus cargado.",
+            "analista.read_only": true,
+            "analista.step": 1
+          }
+        },
+        {
+          "name": "analista.model",
+          "span_kind": "LLM",
+          "status_code": "OK",
+          "attributes": {
+            "analista.final": false,
+            "analista.tools": "buscar_evidencia_banxico",
+            "analista.step": 1,
+            "llm.model_name": "mock-analista-v1",
+            "llm.token_count.completion": 30,
+            "llm.token_count.total": 100,
+            "llm.token_count.prompt": 70
+          }
+        }
+      ]
+    },
+    {
+      "trace_id": "0becb88b7bb50ba06d784d4caef461d9",
+      "token_count_total": 200,
+      "span_count": 5,
+      "spans": [
+        {
+          "name": "analista.run",
+          "span_kind": "AGENT",
+          "status_code": "OK",
+          "attributes": {
+            "analista.consulta_id": "cfac8c50fb51",
+            "analista.question_chars": 63,
+            "analista.calls_tools": 2,
+            "analista.mode": "simulado",
+            "analista.outcome": "completado",
+            "analista.calls_model": 2,
+            "analista.model": "mock-analista-v1",
+            "analista.tools_count": 2,
+            "analista.external_writes": 0,
+            "analista.read_only": true,
+            "analista.claims_documental": 1,
+            "analista.claims_numerico": 1,
+            "analista.tokens_total": 200,
+            "analista.tools_order": "buscar_evidencia_banxico,consultar_indicador",
+            "llm.token_count.total": 200
+          }
+        },
+        {
+          "name": "analista.model",
+          "span_kind": "LLM",
+          "status_code": "OK",
+          "attributes": {
+            "analista.final": true,
+            "analista.tools": "",
+            "analista.step": 2,
+            "llm.model_name": "mock-analista-v1",
+            "llm.token_count.completion": 30,
+            "llm.token_count.total": 100,
+            "llm.token_count.prompt": 70
+          }
+        },
+        {
+          "name": "analista.tool.consultar_indicador",
+          "span_kind": "TOOL",
+          "status_code": "OK",
+          "attributes": {
+            "tool.name": "consultar_indicador",
+            "analista.evidence_id": "serie:FP.CPI.TOTL.ZG:2022-2022",
+            "analista.summary": "En 2022, Inflación al consumidor: 7.90 % anual.",
+            "analista.read_only": true,
+            "analista.step": 1
+          }
+        },
+        {
+          "name": "analista.tool.buscar_evidencia_banxico",
+          "span_kind": "TOOL",
+          "status_code": "OK",
+          "attributes": {
+            "tool.name": "buscar_evidencia_banxico",
+            "analista.evidence_id": "banxico:BM-2026-11-05-TASA",
+            "analista.summary": "1 fragmento(s) recuperado(s): BM-2026-11-05-TASA.",
+            "analista.read_only": true,
+            "analista.step": 1
+          }
+        },
+        {
+          "name": "analista.model",
+          "span_kind": "LLM",
+          "status_code": "OK",
+          "attributes": {
+            "analista.final": false,
+            "analista.tools": "buscar_evidencia_banxico,consultar_indicador",
+            "analista.step": 1,
+            "llm.model_name": "mock-analista-v1",
+            "llm.token_count.completion": 30,
+            "llm.token_count.total": 100,
+            "llm.token_count.prompt": 70
+          }
+        }
+      ]
+    },
+    {
+      "trace_id": "ae706e610fef0ed62d97bffa375b6cbe",
+      "token_count_total": 200,
+      "span_count": 4,
+      "spans": [
+        {
+          "name": "analista.run",
+          "span_kind": "AGENT",
+          "status_code": "OK",
+          "attributes": {
+            "analista.consulta_id": "2ef66e5eaa07",
+            "analista.question_chars": 53,
+            "analista.calls_tools": 1,
+            "analista.mode": "simulado",
+            "analista.outcome": "completado",
+            "analista.calls_model": 2,
+            "analista.model": "mock-analista-v1",
+            "analista.tools_count": 1,
+            "analista.external_writes": 0,
+            "analista.read_only": true,
+            "analista.claims_documental": 0,
+            "analista.claims_numerico": 1,
+            "analista.tokens_total": 200,
+            "analista.tools_order": "consultar_indicador",
+            "llm.token_count.total": 200
+          }
+        },
+        {
+          "name": "analista.model",
+          "span_kind": "LLM",
+          "status_code": "OK",
+          "attributes": {
+            "analista.final": true,
+            "analista.tools": "",
+            "analista.step": 2,
+            "llm.model_name": "mock-analista-v1",
+            "llm.token_count.completion": 30,
+            "llm.token_count.total": 100,
+            "llm.token_count.prompt": 70
+          }
+        },
+        {
+          "name": "analista.tool.consultar_indicador",
+          "span_kind": "TOOL",
+          "status_code": "OK",
+          "attributes": {
+            "tool.name": "consultar_indicador",
+            "analista.evidence_id": "serie:FP.CPI.TOTL.ZG:2019-2025",
+            "analista.summary": "El valor más alto del periodo fue 7.90 % anual para Inflación al consumidor en 2022.",
+            "analista.read_only": true,
+            "analista.step": 1
+          }
+        },
+        {
+          "name": "analista.model",
+          "span_kind": "LLM",
+          "status_code": "OK",
+          "attributes": {
+            "analista.final": false,
+            "analista.tools": "consultar_indicador",
+            "analista.step": 1,
+            "llm.model_name": "mock-analista-v1",
+            "llm.token_count.completion": 30,
+            "llm.token_count.total": 100,
+            "llm.token_count.prompt": 70
+          }
+        }
+      ]
+    },
+    {
+      "trace_id": "533d1131668731b37b867460d8d3ac8e",
+      "token_count_total": 200,
+      "span_count": 4,
+      "spans": [
+        {
+          "name": "analista.run",
+          "span_kind": "AGENT",
+          "status_code": "OK",
+          "attributes": {
+            "analista.consulta_id": "2e3bb6d58bef",
+            "analista.question_chars": 56,
+            "analista.calls_tools": 1,
+            "analista.mode": "simulado",
+            "analista.outcome": "completado",
+            "analista.calls_model": 2,
+            "analista.model": "mock-analista-v1",
+            "analista.tools_count": 1,
+            "analista.external_writes": 0,
+            "analista.read_only": true,
+            "analista.claims_documental": 1,
+            "analista.claims_numerico": 0,
+            "analista.tokens_total": 200,
+            "analista.tools_order": "buscar_evidencia_banxico",
+            "llm.token_count.total": 200
+          }
+        },
+        {
+          "name": "analista.model",
+          "span_kind": "LLM",
+          "status_code": "OK",
+          "attributes": {
+            "analista.final": true,
+            "analista.tools": "",
+            "analista.step": 2,
+            "llm.model_name": "mock-analista-v1",
+            "llm.token_count.completion": 30,
+            "llm.token_count.total": 100,
+            "llm.token_count.prompt": 70
+          }
+        },
+        {
+          "name": "analista.tool.buscar_evidencia_banxico",
+          "span_kind": "TOOL",
+          "status_code": "OK",
+          "attributes": {
+            "tool.name": "buscar_evidencia_banxico",
+            "analista.evidence_id": "banxico:BM-2026-11-05-TASA",
+            "analista.summary": "1 fragmento(s) recuperado(s): BM-2026-11-05-TASA.",
+            "analista.read_only": true,
+            "analista.step": 1
+          }
+        },
+        {
+          "name": "analista.model",
+          "span_kind": "LLM",
+          "status_code": "OK",
+          "attributes": {
+            "analista.final": false,
+            "analista.tools": "buscar_evidencia_banxico",
+            "analista.step": 1,
+            "llm.model_name": "mock-analista-v1",
+            "llm.token_count.completion": 30,
+            "llm.token_count.total": 100,
+            "llm.token_count.prompt": 70
+          }
+        }
+      ]
+    }
+  ]
+}

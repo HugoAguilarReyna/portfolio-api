@@ -25,13 +25,35 @@ incrementa la superficie de error.
 
 | Proyecto | Tecnología actual | ¿Decide herramientas? | Capacidad probada | Pendiente |
 |---|---|---|---|---|
-| **Data Incident Commander** | LangGraph + 7 herramientas Pydantic + OpenAI compatible | **Sí**: `perfil_copia`, `linaje`, `validaciones`, etc.; hasta 6 pasos | Grafo, rutas distintas, evidencia vinculada, límites y spans Phoenix; simulación | Corrida real con modelo y despliegue |
-| **Analista asistido** | LangGraph + Banxico + NL-to-SQL + OpenAI compatible | **Sí**: una o ambas herramientas; abstención | Cuatro casos simulados, citas y cifras verificadas; sin UI | Corrida real, UI y ficha pública |
+| **Data Incident Commander** | LangGraph + 7 herramientas Pydantic + OpenAI compatible | **Sí**: `perfil_copia`, `linaje`, `validaciones`, etc.; hasta 6 pasos | Grafo, rutas distintas, evidencia vinculada, límites y spans Phoenix; **desplegado** | Evaluación real con modelo; hoy solo hay doble simulado |
+| **Analista asistido** | LangGraph + Banxico + NL-to-SQL + OpenAI compatible | **Sí**: una o ambas herramientas; abstención | Cuatro casos simulados, citas y cifras verificadas; **UI local** | Corrida real, despliegue y cierre de la ficha |
 | **Kilómetro Cero** | `cliente.solicitar_json`; catálogo `ACCIONES` | **No**: una sola llamada con el estado del simulador | Plan válido, rechazo de acciones/corredores inventados, 422/503 | Nada multi-paso justificado hoy |
 | **The Ripple Room** | `cliente.solicitar_json`; una llamada para tres roles | **No**: no son agentes independientes | Una perspectiva por rol, roles exactos, posturas y motor determinista intacto | Un bucle por rol solo si se demuestra que aporta |
 | **DockMind** | `cliente.solicitar_json`; métricas ya calculadas | **No**: explica y propone opciones sobre el plan existente | Opciones del catálogo, rechazo de opciones inválidas, no ordena compras | Simulación de escenarios con herramientas, si el producto lo pide |
 
 ## Detalle por demo
+
+### Data Incident Commander
+
+- Archivos: `app/incident_commander/` (grafo, herramientas, servicio y
+  observabilidad), más `dist/dashboards/data-incident-commander/` en el sitio.
+- **Estado:** el agente y la interfaz están desplegados. La evaluación publicada
+  sigue siendo la del doble simulado con `mock-agente-v1`; **la corrida real con
+  un modelo sigue pendiente** y no se sustituye por las cifras simuladas.
+- **Pendiente:** ejecutar la evaluación real con credenciales aisladas y tope de
+  USD 0.50; publicar esos resultados y las trazas correspondientes.
+
+### Analista asistido
+
+- Archivos: `app/analista/` en `portfolio-api` y
+  `dist/dashboards/analista-asistido/` en el sitio.
+- La UI local permite entrada libre y cuatro ejemplos; separa evidencia
+  documental de cifras WDI y reproduce la traza. La ficha del sitio pasa a
+  **En desarrollo**, no a producto publicado.
+- La demo local no llama a OpenAI: usa cuatro corridas simuladas. La consulta
+  real es un botón explícito y requiere que la API esté configurada.
+- **Pendiente:** corrida real con credenciales aisladas, publicación de ambos PR
+  y despliegue. MCP sigue siendo un piloto independiente y no se usa aquí.
 
 ### Kilómetro Cero
 

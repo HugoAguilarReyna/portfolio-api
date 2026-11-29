@@ -276,8 +276,8 @@ python scripts/mcp_cliente_banxico.py --salida docs/evidencia-mcp.json
 node tools/verificar-agent-flow.mjs
 ```
 
-En la ejecución local: **550 passed, 11 skipped** en la suite completa; **51
-pruebas específicas** del agente/evaluación/presupuesto/MCP, **17 del analista
+En la ejecución local: **551 passed, 11 skipped** en la suite completa; **51
+pruebas específicas** del agente/evaluación/presupuesto/MCP, **18 del analista
 asistido** y **32 comprobaciones** del flujo de navegador del sitio. Las 11
 omisiones son pruebas de CNBV que requieren boletines reales descargados. El
 entorno de desarrollo requirió un shim local de pyOpenSSL por una incompatibilidad
@@ -314,7 +314,7 @@ expone fuera de local. Contrato completo: [`MCP-ANALISTA.md`](MCP-ANALISTA.md).
 | **Presupuesto monetario** | `app/llm/presupuesto.py` + `cliente.post_chat` | `pytest tests/test_presupuesto_llm.py tests/test_eval_agente_dic.py` con transporte doblado | Reserva por POST con entrada, herramientas y salida; conciliación con `usage`; retención ante fallo ambiguo; tarifa desconocida sin solicitudes | Corrida real: faltan credenciales aisladas; no se inventó consumo |
 | **Arize Phoenix / OTel** | `app/incident_commander/observabilidad.py`, `grafo.py` y `compose.phoenix.yml` | `pytest tests/test_agente_langgraph.py`; dos corridas sintéticas con rutas distintas y reinicio del contenedor | Traza por corrida con spans `dic.run`, `dic.model` y `dic.tool.*`; atributos sanitizados, sin prompts ni argumentos | La corrida real con modelo queda pendiente de credenciales; las cifras de Phoenix son simuladas |
 | **MCP** | `app/mcp_banxico/server.py` + `scripts/mcp_cliente_banxico.py` | `python scripts/mcp_cliente_banxico.py --salida docs/evidencia-mcp.json` | Descubrimiento de `banxico_buscar_fragmentos`, invocación real con `BM-2026-11-05-TASA`, abstención y límite de 3 fragmentos; servidor stdio no público | Consumidor de producto, autenticación y aislamiento si se expone fuera de local |
-| **Analista asistido** | `app/analista/grafo.py` + dos herramientas | `pytest tests/test_analista_asistido.py`; `python scripts/evaluar_analista_simulado.py` | Cuatro casos (Banxico, WDI, ambas, abstención), citas y cifras verificadas, límites y spans Phoenix sanitizados; simulación | Corrida real, UI y ficha pública |
+| **Analista asistido** | `app/analista/grafo.py` + dos herramientas | `pytest tests/test_analista_asistido.py`; `python scripts/evaluar_analista_simulado.py` | Cuatro casos (Banxico, WDI, ambas, abstención), citas y cifras verificadas, límites y spans Phoenix sanitizados; simulación | Corrida real y despliegue; la UI local ya existe en el PR del sitio |
 
 La tabla distingue lo ejecutado de lo pendiente. LangGraph y LangChain están
 integrados en el código y probados; Phoenix y MCP están verificados en local,

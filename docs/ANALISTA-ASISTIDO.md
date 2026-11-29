@@ -1,10 +1,11 @@
 # Analista asistido por IA · piloto local
 
 **Fecha:** 29 de noviembre de 2026
-**Estado:** piloto local implementado y probado con proveedor simulado.
-**No** hay interfaz de producto, despliegue ni corrida real con modelo en esta
-entrega. La ficha pública «Analista asistido por IA» sigue marcada como
-**previsto**; no se declara una capacidad de producción.
+**Estado:** piloto local implementado y probado con proveedor simulado. La UI
+local está en el PR del sitio (`feat/analista-asistido`), todavía **sin
+despliegue de producción ni corrida real** con modelo. La ficha pública pasa a
+**En desarrollo** con la evidencia local; no se declara una capacidad de
+producción.
 
 ## 1. Qué se construyó
 
@@ -45,12 +46,16 @@ duplica el transporte, la cuota ni el presupuesto.
 | `app/analista/contrato.py` | citas literales y cifras contra filas consultadas |
 | `app/analista/observabilidad.py` | spans `analista.run`, `analista.model` y `analista.tool.*` |
 | `app/analista/service.py` | caso de uso, salud y validación de la pregunta |
-| `app/api/v1/routes/analista.py` | `GET /health`, `GET /tools`, `GET /query` |
+| `app/api/v1/routes/analista.py` | `GET /health`, `GET /tools`, `POST /query` |
 | `app/config.py` | límites `LLM_ANALISTA_*` |
-| `tests/test_analista_asistido.py` | 17 pruebas de los cuatro casos, rechazos, límites y spans |
+| `tests/test_analista_asistido.py` | 18 pruebas de los cuatro casos, rechazos, límites y spans |
 | `scripts/evaluar_analista_simulado.py` | evidencia reproducible de los cuatro casos |
 | `scripts/evaluar_analista_real.py` | corrida real preparada, acotada a USD 0.50; **no ejecutada** |
 | `docs/evidencia-analista-simulado.json` | trazas, eventos y procedencia de la simulación |
+| `docs/evidencia-phoenix-analista.json` | recepción real en Phoenix local: 4 trazas y 17 spans sanitizados |
+| `dist/dashboards/analista-asistido/` (sitio) | UI local: entrada, cuatro casos, flujo y fuentes separadas |
+| `tools/verificar-analista-demo.mjs` (sitio) | 77 comprobaciones de navegador y capturas a 390/1440 |
+| `artifacts/analista-demo/` (sitio) | capturas de los cuatro casos y de los estados de API |
 
 ## 2. Contrato de salida
 
@@ -90,6 +95,10 @@ sigue pendiente de evaluación.
 
 ## 3. Límites y cuotas
 
+- Punto de entrada `POST /api/v1/analista/query` con `{"question":"..."}`. El
+  cuerpo se normaliza y se exige entre 5 y 500 caracteres, sin campos de más;
+  una pregunta inválida responde 422 **antes** de reservar cuota o llamar al
+  proveedor. La respuesta lleva `Cache-Control: no-store, max-age=0`.
 - Una reserva por corrida (`limites.reservar_run`) antes del grafo; todos los
   pasos usan `cliente.solicitar_chat`, por lo que comparten cuota y tope de salida.
 - `LLM_ANALISTA_MAX_PASOS=6`, `LLM_ANALISTA_MAX_SEGUNDOS=60` y
@@ -145,7 +154,8 @@ python scripts/evaluar_analista_real.py
 Cuando existan credenciales aisladas, la corrida:
 
 1. exige las tres variables y `LLM_CUOTA_HMAC_KEY`;
-2. usa la misma ruta, grafo y herramientas que `GET /analista/query`;
+2. usa la misma ruta, grafo y herramientas que `POST /analista/query` con
+   `{"question":"..."}`;
 3. activa el presupuesto monetario con tope USD 0.50 y tarifa verificada;
 4. escribe `docs/evidencia-analista-real.json`, sin sobrescribir la simulación;
 5. se detiene si la siguiente solicitud no cabe en el saldo.
@@ -178,32 +188,57 @@ credenciales ni IP. Si Phoenix falta o falla, el analista sigue funcionando sin
 traza externa. Para levantarlo en local: `docker compose -f compose.phoenix.yml up -d`
 y abrir `http://127.0.0.1:6006`. No se publica el panel.
 
-## 7. Integración al sitio: pendiente y explícita
+Comprobaciones separadas:
 
-No existe una UI de analista. Para no declarar un producto que no está publicado,
-esta entrega **no modifica la ficha del sitio**: «Analista asistido por IA» sigue
-siendo `previsto`. La integración recomendada, cuando el piloto pase a producto:
+- **Phoenix local (Docker, 29 nov 2026):** se levantó el contenedor
+  `portfolio-phoenix-phoenix-1` y se ejecutó la simulación con
+  `PHOENIX_PROJECT_NAME=portafolio-analista`. Phoenix recibió **4 trazas y 17
+  spans** con 200 tokens reportados por traza. IDs raíz:
+  `533d1131668731b37b867460d8d3ac8e`,
+  `ae706e610fef0ed62d97bffa375b6cbe`,
+  `0becb88b7bb50ba06d784d4caef461d9` y
+  `bd6c1cd6b4ecaa3de1d316c0a33b4701`. La evidencia sanitizada está en
+  `docs/evidencia-phoenix-analista.json`; no contiene pregunta, citas, cifras,
+  argumentos ni credenciales.
+- **Exportador en memoria (prueba):** `tests/test_analista_asistido.py` usa un
+  `InMemorySpanExporter` para comprobar nombres, jerarquía y atributos. Es una
+  comprobación distinta de la recepción real en Phoenix; no se presenta como la
+  misma prueba.
 
-1. añadir un módulo `dist/projects/analista-asistido.js` con la misma navegación
-   por tarjetas que las demás demos;
-2. consumir `GET /api/v1/analista/query?question=...` desde el navegador, sin
-   claves ni acceso directo a MongoDB;
-3. mostrar `answer`, `claims` y `fuentes`; separar visualmente **documental** y
-   **numérico**, y mostrar `estado: abstencion` sin inventar una respuesta;
-4. mostrar `modo`/`modelo`, `trace_id` (si Phoenix está activo), llamadas, tokens
-   y `solo_lectura`; marcar **simulación** cuando el proveedor sea simulado;
-5. mantener el aviso de cero escrituras y de revisión humana;
-6. actualizar la ficha solo después de una corrida real publicada y de enlazar la
-   evidencia real, no la simulada.
+## 7. Integración al sitio: local, no desplegada
 
-El sitio no debe llamar a MCP: el piloto MCP sigue siendo local y `stdio`.
+La demo local ya existe en el PR del sitio: `dist/projects/analista-asistido.js`
+monta `dist/dashboards/analista-asistido/index.html` en la ficha, con entrada
+libre, cuatro ejemplos, flujo del agente, citas documentales y cifras WDI
+separadas. La ficha pasa a `desarrollo`; **no** se presenta como producto
+desplegado. La integración realizada:
+
+1. módulo de proyecto con la misma navegación por tarjetas que las demás demos;
+2. la consulta real usa `POST /api/v1/analista/query` con cuerpo
+   `{"question":"..."}` desde el navegador, sin claves ni acceso directo a
+   MongoDB; la respuesta es `Cache-Control: no-store`;
+3. la UI muestra `answer`, `claims` y `fuentes`; separa visualmente
+   **documental** y **numérico**, y muestra `estado: abstencion` sin inventar una
+   respuesta;
+4. muestra el modo (simulación local, respuesta real, abstención, cuota agotada o
+   error), modelo, llamadas, tokens, `trace_id` si Phoenix está activo y
+   `solo_lectura`;
+5. mantiene el aviso de cero escrituras y la etiqueta «Reproducción de la
+   corrida»; la demo local no hace llamadas pagadas.
+
+Pendiente para cerrar el producto: corrida real con credenciales aisladas,
+publicación del PR del sitio y despliegue. Solo entonces se podrá enlazar
+evidencia real; hoy la ficha declara explícitamente la simulación.
+
+El sitio no llama a MCP: el piloto MCP sigue siendo local y `stdio`; el analista
+usa la recuperación directa de `BriefingBanxico`.
 
 ## 8. Comparación breve con otras demos
 
 | Proyecto | Decisión de herramientas | Estado probado |
 |---|---|---|
-| Data Incident Commander | Sí: grafo con 7 herramientas y hasta 6 pasos | simulado, con UI local |
-| Analista asistido | Sí: 2 herramientas, 1–2 pasos, abstención | simulado, sin UI |
+| Data Incident Commander | Sí: grafo con 7 herramientas y hasta 6 pasos | desplegado; evaluación real pendiente |
+| Analista asistido | Sí: 2 herramientas, 1–2 pasos, abstención | demo local; sin corrida real ni despliegue |
 | Kilómetro Cero | No: una llamada `solicitar_json` | simulado/determinista |
 | The Ripple Room | No: una llamada para tres roles | simulado/determinista |
 | DockMind | No: una llamada que explica métricas ya calculadas | simulado/determinista |

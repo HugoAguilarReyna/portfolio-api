@@ -2,14 +2,20 @@
 
 La ruta es de solo lectura: recupera fragmentos, ejecuta SQL de plantilla y pide
 al modelo una respuesta con procedencia verificada o una abstención. No hay
-aprobación, escritura, MCP público ni UI de producto en esta entrega.
+aprobación, escritura ni MCP público. La interfaz local vive en el sitio; esta
+ruta solo entrega JSON.
+
+El punto de entrada es ``POST /query`` con ``{"question": "..."}``. La pregunta
+se valida antes de reservar cuota o llamar al proveedor y la respuesta nunca se
+guarda en caché.
 """
 
 from __future__ import annotations
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Response, status
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.analista import herramientas
 from app.analista.grafo import (
@@ -25,6 +31,29 @@ from app.nl_sql.service import CopilotoNlSql, DatasetError
 from app.rag_banxico.service import BriefingBanxico, CorpusError
 
 router = APIRouter(prefix="/analista", tags=["Analista asistido por IA · piloto local"])
+
+
+class ConsultaRequest(BaseModel):
+    """Cuerpo único del punto de entrada; no admite campos de más."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    question: str = Field(
+        min_length=5,
+        max_length=500,
+        description=(
+            "Pregunta sobre documentos de Banxico, indicadores WDI de México "
+            "o ambos."
+        ),
+    )
+
+    @field_validator("question")
+    @classmethod
+    def _pregunta_util(cls, valor: str) -> str:
+        limpia = " ".join(str(valor or "").split())
+        if not 5 <= len(limpia) <= 500:
+            raise ValueError("La pregunta debe tener entre 5 y 500 caracteres.")
+        return limpia
 
 
 def get_analista_service(db: DatabaseDep, settings: SettingsDep) -> AnalistaAsistido:
@@ -64,24 +93,17 @@ def tools() -> dict:
     }
 
 
-@router.get("/query", summary="Responde con evidencia verificable o se abstiene")
+@router.post("/query", summary="Responde con evidencia verificable o se abstiene")
 def query(
+    body: ConsultaRequest,
     servicio: AnalistaDep,
-    question: Annotated[
-        str,
-        Query(
-            min_length=5,
-            max_length=500,
-            description=(
-                "Pregunta sobre documentos de Banxico, indicadores WDI de México "
-                "o ambos."
-            ),
-        ),
-    ],
+    response: Response,
 ) -> dict:
-    pregunta = question.strip()
+    """Valida el cuerpo antes de reservar cuota; nunca cachea la respuesta."""
+    response.headers["Cache-Control"] = "no-store, max-age=0"
+    response.headers["Pragma"] = "no-cache"
     try:
-        return servicio.consultar(pregunta)
+        return servicio.consultar(body.question)
     except ConsultaInvalida as exc:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,

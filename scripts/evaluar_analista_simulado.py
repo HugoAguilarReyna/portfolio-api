@@ -420,10 +420,11 @@ def evaluar() -> dict[str, Any]:
                 "llamadas_reales": 0,
                 "costo_usd": 0.0,
                 "phoenix": {
-                    "estado": "desactivado",
+                    **observabilidad.estado_publico(),
                     "nota": (
-                        "La exportación privada está apagada por omisión; las "
-                        "pruebas cubren los spans con un exportador en memoria."
+                        "La exportación privada está apagada por omisión; si está "
+                        "activada, los trace_id de cada caso quedan en el resultado. "
+                        "Las pruebas cubren los spans con un exportador en memoria."
                     ),
                 },
                 "corpus": {

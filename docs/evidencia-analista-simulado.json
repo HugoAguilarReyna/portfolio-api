@@ -1,13 +1,13 @@
 {
-  "generado_en": "2026-11-29T02:43:45.128347+00:00",
+  "generado_en": "2026-11-29T03:05:55.782263+00:00",
   "modo": "simulado",
   "proveedor": "doble-determinista",
   "modelo": "mock-analista-v1",
   "llamadas_reales": 0,
   "costo_usd": 0.0,
   "phoenix": {
-    "estado": "desactivado",
-    "nota": "La exportación privada está apagada por omisión; las pruebas cubren los spans con un exportador en memoria."
+    "phoenix": "desactivado",
+    "nota": "La exportación privada está apagada por omisión; si está activada, los trace_id de cada caso quedan en el resultado. Las pruebas cubren los spans con un exportador en memoria."
   },
   "corpus": {
     "snapshot": "2026-11-15",
@@ -500,7 +500,7 @@
           "tipo": "herramienta",
           "actor": "herramienta",
           "resumen": "1 fragmento(s) recuperado(s): BM-2026-11-05-TASA.",
-          "duracion_ms": 16,
+          "duracion_ms": 31,
           "paso": 1,
           "herramienta": "buscar_evidencia_banxico",
           "evidencia_id": "banxico:BM-2026-11-05-TASA",
@@ -511,7 +511,7 @@
           "tipo": "resultado",
           "actor": "herramienta",
           "resumen": "Resultado devuelto al modelo y agregado a la evidencia.",
-          "duracion_ms": 16,
+          "duracion_ms": 31,
           "paso": 1,
           "herramienta": "buscar_evidencia_banxico",
           "evidencia_id": "banxico:BM-2026-11-05-TASA"
@@ -521,7 +521,7 @@
           "tipo": "herramienta",
           "actor": "herramienta",
           "resumen": "En 2022, Inflación al consumidor: 7.90 % anual.",
-          "duracion_ms": 16,
+          "duracion_ms": 31,
           "paso": 1,
           "herramienta": "consultar_indicador",
           "evidencia_id": "serie:FP.CPI.TOTL.ZG:2022-2022",
@@ -532,7 +532,7 @@
           "tipo": "resultado",
           "actor": "herramienta",
           "resumen": "Resultado devuelto al modelo y agregado a la evidencia.",
-          "duracion_ms": 16,
+          "duracion_ms": 31,
           "paso": 1,
           "herramienta": "consultar_indicador",
           "evidencia_id": "serie:FP.CPI.TOTL.ZG:2022-2022"
@@ -542,7 +542,7 @@
           "tipo": "modelo",
           "actor": "modelo",
           "resumen": "El modelo cerró la consulta con afirmaciones verificables.",
-          "duracion_ms": 16,
+          "duracion_ms": 31,
           "paso": 2
         },
         {
@@ -550,7 +550,7 @@
           "tipo": "validacion",
           "actor": "servidor",
           "resumen": "Citas literales y filas SQL verificadas contra la evidencia consultada en esta corrida.",
-          "duracion_ms": 16,
+          "duracion_ms": 31,
           "paso": 2,
           "estado_validacion": "aprobada"
         },
@@ -559,7 +559,7 @@
           "tipo": "respuesta",
           "actor": "modelo",
           "resumen": "Respuesta con 2 afirmación(es) y 2 fuente(s).",
-          "duracion_ms": 16,
+          "duracion_ms": 31,
           "paso": 2
         },
         {
@@ -567,7 +567,7 @@
           "tipo": "entrega",
           "actor": "sistema",
           "resumen": "Respuesta consultiva lista; ninguna acción fue ejecutada.",
-          "duracion_ms": 16,
+          "duracion_ms": 31,
           "paso": 2,
           "solo_lectura": true
         }

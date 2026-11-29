@@ -21,7 +21,7 @@ MongoDB Atlas. Sirve a los tableros que el portafolio publica:
 | **Briefing con evidencia · Banco de México** | Corpus versionable de dos publicaciones oficiales; recuperación léxica | `/api/v1/briefing-banxico/*` |
 | **Copiloto NL-to-SQL** | Snapshot WDI de México y SQLite de solo lectura | `/api/v1/copiloto-nl-sql/*` |
 | **Data Incident Commander** | Runs efímeros en memoria; sin persistencia | `/api/v1/incident-commander/*` |
-| **Analista asistido por IA** | Piloto local: Banxico + indicadores WDI; sin UI | `/api/v1/analista/*` |
+| **Analista asistido por IA** | Piloto local: Banxico + indicadores WDI; con demo local, sin producción | `/api/v1/analista/*` |
 
 La persistencia de los tableros es **una sola**: el clúster gratuito de MongoDB
 Atlas (512 MB, compartido con otros proyectos). La API no consulta BigQuery ni la
@@ -313,7 +313,7 @@ python -m scripts.verificar_cnbv     # 56.248 hechos conciliados, 0 discrepancia
 |---|---|---|
 | GET | `/api/v1/analista/health` | Herramientas, límites, modelo y Phoenix; sin secretos |
 | GET | `/api/v1/analista/tools` | Contrato de las dos herramientas |
-| GET | `/api/v1/analista/query?question=...` | Una o ambas fuentes; devuelve claims con fuente o abstención |
+| POST | `/api/v1/analista/query` | Cuerpo `{"question":"..."}`; una o ambas fuentes, claims con fuente o abstención |
 
 Contratos: `docs/CNBV-COMPARATIVO-BANCARIO.md` (documento interno del monorepo, no publicado)
 (datos reales) y [`docs/API-DASHBOARD-RENTABILIDAD.md`(documento interno del monorepo, no publicado)
@@ -667,11 +667,12 @@ y evidencia en `docs/evidencia-mcp.json`. No hay servidor MCP expuesto por HTTP.
 
 ### Analista asistido por IA (piloto local)
 
-`GET /api/v1/analista/query?question=...` ejecuta un grafo LangGraph con **dos**
-herramientas de solo lectura: recuperación léxica de Banxico y la serie WDI con
-SQL de plantilla. El modelo elige una, otra o ambas; tras cada resultado decide si
-necesita más evidencia. El cierre debe ser una respuesta con `claims` verificables
-o una abstención:
+`POST /api/v1/analista/query` con cuerpo `{"question":"..."}` ejecuta un grafo
+LangGraph con **dos** herramientas de solo lectura: recuperación léxica de Banxico
+y la serie WDI con SQL de plantilla. La respuesta lleva `Cache-Control: no-store`.
+El modelo elige una, otra o ambas; tras cada resultado decide si necesita más
+evidencia. El cierre debe ser una respuesta con `claims` verificables o una
+abstención:
 
 ```text
 {"answer": "...", "claims": [
@@ -688,8 +689,17 @@ o una abstención:
 - Límites propios: `LLM_ANALISTA_MAX_PASOS=6`,
   `LLM_ANALISTA_MAX_SEGUNDOS=60` y `LLM_ANALISTA_PRESUPUESTO_TOKENS=23000`.
   Una sola reserva de cuota por corrida y todas las llamadas por el cliente común.
-- No hay UI ni producto publicado: la ficha del sitio sigue como **previsto**. La
-  integración propuesta está en [`docs/ANALISTA-ASISTIDO.md`](docs/ANALISTA-ASISTIDO.md).
+- Ejemplo del contrato (la respuesta incluye `Cache-Control: no-store`):
+
+```bash
+curl -sS -D - -X POST http://127.0.0.1:8080/api/v1/analista/query \
+  -H 'Content-Type: application/json' \
+  -d '{"question":"¿Qué decidió Banxico sobre la tasa en noviembre de 2026?"}'
+```
+- La UI local está integrada en el PR del sitio (`feat/analista-asistido`), que
+  pasa la ficha a **En desarrollo**. No hay despliegue de producción ni corrida
+  real con modelo. La integración y sus límites están en
+  [`docs/ANALISTA-ASISTIDO.md`](docs/ANALISTA-ASISTIDO.md).
 - Evidencia simulada reproducible (sin red ni costo):
 
 ```bash

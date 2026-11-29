@@ -185,6 +185,7 @@ def test_banxico_solo_vincula_cita_y_fuente(monkeypatch, analista) -> None:
 
     assert resultado["estado"] == "completado"
     assert resultado["abstencion"] is False
+    assert resultado["modo_ejecucion"] == "simulado"
     assert resultado["herramientas_usadas"] == ["buscar_evidencia_banxico"]
     assert [claim["kind"] for claim in resultado["claims"]] == ["documental"]
     claim = resultado["claims"][0]
@@ -674,15 +675,45 @@ def test_ruta_http_devuelve_respuesta_verificada(monkeypatch, analista) -> None:
     app.dependency_overrides[rutas.get_analista_service] = lambda: analista
     http = TestClient(app)
 
-    respuesta = http.get(
+    respuesta = http.post(
         "/api/v1/analista/query",
-        params={"question": "¿Qué decidió Banxico sobre la tasa en noviembre?"},
+        json={"question": "¿Qué decidió Banxico sobre la tasa en noviembre?"},
     )
 
     assert respuesta.status_code == 200
-    cuerpo = respuesta.json()
-    assert cuerpo["estado"] == "completado"
-    assert cuerpo["claims"][0]["chunk_id"] == "BM-2026-11-05-TASA"
+    assert respuesta.headers["Cache-Control"] == "no-store, max-age=0"
+    body = respuesta.json()
+    assert body["estado"] == "completado"
+    assert body["modo_ejecucion"] == "simulado"
+    assert body["claims"][0]["chunk_id"] == "BM-2026-11-05-TASA"
+
+
+def test_ruta_rechaza_pregunta_invalida_antes_de_llamar_al_proveedor(
+    monkeypatch, analista
+) -> None:
+    monkeypatch.setattr(
+        cliente,
+        "post_chat",
+        lambda *a, **k: pytest.fail("una pregunta inválida no debe llamar al proveedor"),
+    )
+    app = FastAPI()
+    app.include_router(rutas.router, prefix="/api/v1")
+    app.dependency_overrides[rutas.get_analista_service] = lambda: analista
+    http = TestClient(app)
+
+    for cuerpo in (
+        {"question": "abc"},
+        {"question": "     "},
+        {"question": "x" * 501},
+    ):
+        respuesta = http.post("/api/v1/analista/query", json=cuerpo)
+        assert respuesta.status_code == 422
+
+    extra = http.post(
+        "/api/v1/analista/query",
+        json={"question": "¿Qué pasó con la tasa?", "modelo": "otro"},
+    )
+    assert extra.status_code == 422
 
 
 def test_salud_y_herramientas_no_exponen_secretos(analista) -> None:

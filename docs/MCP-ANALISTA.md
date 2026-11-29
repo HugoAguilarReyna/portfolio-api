@@ -115,5 +115,6 @@ Pendiente para una siguiente iteración:
 3. añadir una prueba con el corpus real en CI (hoy la prueba directa es local);
 4. medir latencia y tamaño de salida del cliente en el entorno de ejecución.
 
-La ficha pública del analista sigue como **previsto**; el grafo local y su
-evidencia simulada están en [`ANALISTA-ASISTIDO.md`](ANALISTA-ASISTIDO.md).
+La ficha pública del analista pasa a **En desarrollo** con la demo local y su
+evidencia simulada; no se declara producción ni corrida real. El detalle está en
+[`ANALISTA-ASISTIDO.md`](ANALISTA-ASISTIDO.md).

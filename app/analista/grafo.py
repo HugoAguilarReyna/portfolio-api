@@ -666,6 +666,7 @@ def _resultado(estado: EstadoAnalista, *, modelo: str) -> dict[str, Any]:
     base: dict[str, Any] = {
         "consulta_id": estado["consulta_id"],
         "modo": "langgraph-openai-tools",
+        "modo_ejecucion": observabilidad.modo_para_modelo(modelo),
         "flujo": "langgraph",
         "modelo": modelo,
         "traza": estado.get("traza", []),
