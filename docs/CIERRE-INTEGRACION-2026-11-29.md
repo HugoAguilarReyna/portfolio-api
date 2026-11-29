@@ -18,7 +18,7 @@ determinista y la pestaña de reproducción.
 
 | PR | Cabeza | Estado | CI |
 |---|---|---|---|
-| API #3 | `25c02cd` | abierto y clean | **4/4 success** |
+| API #3 | `f7b3657` | abierto y clean | **4/4 success** (incluye merge de documentación) |
 | Sitio #7 | `e2aefa3` | abierto y clean | **4/4 success** (incluye navegador) |
 
 API #3 conserva:
@@ -108,7 +108,7 @@ sigue en `docs/evidencia-phoenix.json` y `docs/evidencia-phoenix-ui.png`.
 | API #4 fusionado en main | **VERIFICADO** | `bd14c8a` |
 | Sitio #8 fusionado en main | **VERIFICADO** | `d22a1b4` |
 | Contrato API ↔ sitio | **VERIFICADO** | referencias y CI |
-| API #3 actualizado y CI | **VERIFICADO** | `25c02cd`, 4/4 |
+| API #3 actualizado y CI | **VERIFICADO** | `f7b3657`, 4/4 |
 | Sitio #7 actualizado y CI | **VERIFICADO** | `e2aefa3`; 4/4 success |
 | Una sola interfaz `/agent` | **VERIFICADO** | solo pestaña de flujo; `agent-button` retirado |
 | Phoenix local | **VERIFICADO** | 2 trazas integradas, 6 spans cada una |
@@ -134,4 +134,5 @@ docker compose -f compose.phoenix.yml --profile phoenix up -d
 ```
 
 No se desplegó al VPS ni se modificó producción.
+
 
