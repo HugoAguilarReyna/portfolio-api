@@ -4,7 +4,7 @@ Instantánea de revisión: **2026-11-28**. Los PR de esta ronda son:
 
 | Repo | PR | Rama | Cabeza revisada | Base |
 |---|---|---:|---|---|
-| portfolio-api | #4 | `feat/dic-langgraph-agent` | `7036255` | `ccb3b9f` (`main`) |
+| portfolio-api | #4 | `feat/dic-langgraph-agent` | `d7a06b1` | `ccb3b9f` (`main`) |
 | portafolio-hugo-aguilar | #8 | `feat/dic-agent-flow` | `4ec2cd6` | `a1ae6ac` (`main`) |
 
 Estado efectivo de las PR de auditoría el 2026-11-28:

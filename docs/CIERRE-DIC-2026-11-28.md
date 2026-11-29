@@ -4,12 +4,13 @@
 
 | PR | Cabeza | Estado | CI |
 |---|---|---|---|
-| API #4 | `cf76cf9` | abierto, clean | integridad, dominio, MongoDB e imagen Docker en verde |
+| API #4 | `d7a06b1` | abierto, clean | integridad, dominio, MongoDB e imagen Docker en verde |
 | Sitio #8 | `4ec2cd6` | abierto, clean | integridad, imágenes, build y navegador en verde |
 | API #3 (auditoría) | `70026ba` | abierto, unstable | `Dominio sin infraestructura` en fallo; requiere rebase |
 | Sitio #7 (auditoría) | `c61b68e` | abierto, dirty | `Integridad del sitio` en fallo; requiere rebase |
 
-Producción no se tocó en esta ronda.
+Producción no se tocó en esta ronda. Los SHA de esta tabla son la cabeza
+funcional; la rama puede avanzar con commits de documentación posteriores.
 
 ## Credenciales
 
