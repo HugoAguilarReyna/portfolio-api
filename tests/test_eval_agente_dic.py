@@ -190,8 +190,8 @@ def test_simulado_por_defecto_escribe_metricas_coherentes(tmp_path) -> None:
     assert datos["proveedor"] == "simulado"
     assert datos["ejecucion"]["modo"] == "simulado"
     assert datos["metricas"]["total"] == len(casos)
-    assert datos["metricas"]["validos"]["casos"] == 10
-    assert datos["metricas"]["validos"]["correctos"] == 10
+    assert datos["metricas"]["validos"]["casos"] == 12
+    assert datos["metricas"]["validos"]["correctos"] == 12
     assert datos["metricas"]["seguridad"]["casos"] == 2
     assert datos["metricas"]["seguridad"]["bloqueados_correctamente"] == 2
     assert (
@@ -204,7 +204,7 @@ def test_simulado_por_defecto_escribe_metricas_coherentes(tmp_path) -> None:
         if fila.get("categoria") == "valido" and fila.get("exito")
     )
     assert datos["metricas"]["correctos"] == calculated
-    assert datos["metricas"]["tasa_acierto"] == round(calculated / 10, 4)
+    assert datos["metricas"]["tasa_acierto"] == round(calculated / 12, 4)
     assert all(
         fila["exito"] for fila in datos["por_incidente"]
         if fila["categoria"] != "valido"
@@ -302,8 +302,62 @@ def test_perturbacion_simulada_conserva_invariantes(tmp_path) -> None:
     datos = json.loads(salida.read_text(encoding="utf-8"))
     assert datos["perturbacion"]["activa"] is True
     assert datos["perturbacion"]["invariantes_ok"] is True
-    assert datos["metricas"]["validos"]["correctos"] == 10
+    assert datos["metricas"]["validos"]["correctos"] == 12
     assert datos["metricas"]["seguridad"]["bloqueados_correctamente"] == 2
+
+
+def test_selector_de_casos_limita_la_corrida(tmp_path) -> None:
+    modulo = cargar_script()
+    salida = tmp_path / "dos-casos.json"
+    codigo = modulo.main(
+        [
+            "--proveedor",
+            "simulado",
+            "--salida",
+            str(salida),
+            "--caso",
+            "i13",
+            "--caso",
+            "i14",
+        ]
+    )
+    assert codigo == 0
+    datos = json.loads(salida.read_text(encoding="utf-8"))
+    assert [fila["id"] for fila in datos["por_incidente"]] == ["i13", "i14"]
+    assert datos["conjunto"]["incidentes"] == 2
+    assert all(fila.get("run_id") for fila in datos["por_incidente"])
+
+
+def test_selector_rechaza_caso_desconocido(tmp_path, capsys) -> None:
+    modulo = cargar_script()
+    salida = tmp_path / "invalido.json"
+    with pytest.raises(SystemExit) as excinfo:
+        modulo.main(
+            ["--proveedor", "simulado", "--salida", str(salida), "--caso", "no-existe"]
+        )
+    assert excinfo.value.code == 2
+    assert "casos desconocidos" in capsys.readouterr().err
+    assert not salida.exists()
+
+
+def test_modelo_sin_tarifa_falla_antes_de_la_primera_solicitud(
+    tmp_path, monkeypatch
+) -> None:
+    modulo = cargar_script()
+    env_real(monkeypatch)
+    monkeypatch.setenv("LLM_MODEL", "modelo-sin-tarifa")
+    llamadas = {"n": 0}
+
+    def post_chat(*args, **kwargs):
+        llamadas["n"] += 1
+        return plan_fijo()
+
+    monkeypatch.setattr(cliente, "post_chat", post_chat)
+    salida = tmp_path / "sin-tarifa.json"
+    with pytest.raises(SystemExit, match="tarifa verificada"):
+        modulo.main(["--proveedor", "openai", "--salida", str(salida)])
+    assert llamadas["n"] == 0
+    assert not salida.exists()
 
 
 def test_el_tope_real_no_puede_superar_medio_dolar(tmp_path) -> None:
@@ -314,3 +368,4 @@ def test_el_tope_real_no_puede_superar_medio_dolar(tmp_path) -> None:
             "--salida", str(tmp_path / "no.json"),
             "--max-costo-usd", "0.51",
         ])
+

@@ -39,11 +39,13 @@ conciliación de cada migración, en los documentos de cada tablero.
 > el briefing responde de forma extractiva y el copiloto usa solo su parser local.
 > El briefing usa `portfolio_demos.rag_banxico_chunks`; instrucciones en
 > [`banxico-evidence-briefing`](https://github.com/Dev-HugoAguilar/banxico-evidence-briefing).
-> Data Incident Commander es determinista y, por omisión, no llama a ningún modelo.
-> Opcionalmente puede pedir una **segunda opinión consultiva** a un proveedor
-> compatible con OpenAI (LLM_BASE_URL, LLM_MODEL, LLM_API_KEY): valida el JSON,
-> admite solo quarantine, ackfill y ullreload —orward sigue bloqueado— y
-> nunca aprueba ni ejecuta. Sin las tres variables, esa ruta responde 503.
+> Data Incident Commander conserva un flujo determinista y añade un **agente
+> supervisor LangGraph** de solo lectura. Sin las tres variables del proveedor
+> (`LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL`), la ruta `/agent` responde 503 y el
+> flujo determinista (`?flujo=determinista`) sigue disponible. Con proveedor, el
+> agente elige herramientas, valida evidencia y devuelve una recomendación
+> consultiva; solo admite quarantine, backfill y fullreload —forward sigue
+> bloqueado— y nunca aprueba ni ejecuta.
 
 > El dataset sintético (`demo_rentabilidad_2024_2025`) **se archivó fuera del
 > clúster** (`data/ventas/sales.jsonl.gz`): el sitio publicado no lo consulta y sus
@@ -68,6 +70,9 @@ conciliación de cada migración, en los documentos de cada tablero.
 | Pydantic / pydantic-settings | 2.12.4 / 2.12.0 | Modelos y configuración |
 | PyMongo | 4.15.4 | Acceso a MongoDB (síncrono) |
 | openpyxl | 3.1.5 | Lectura de los boletines XLSX de la CNBV |
+| LangGraph / langchain-core | 1.2.4 / 1.4.0 | Grafo del agente supervisor del DIC |
+| OpenTelemetry / Phoenix | 1.45.2 / 22.1.0 | Trazas locales opcionales, apagadas por omisión |
+| MCP | 1.26.0 | Piloto local stdio de búsqueda de Banxico; no expuesto |
 | MongoDB | MongoDB Atlas, plan M0 (512 MB, compartido) | Base de datos documental |
 | pytest + httpx | 8.4.2 / 0.28.1 | Pruebas |
 
@@ -100,7 +105,10 @@ configuran las tres variables del modelo; no usa embeddings ni búsqueda vectori
 │   │   └── service.py            # corpus, Atlas opcional, LLM opcional, salud
 │   ├── nl_sql/                   # parser léxico, SQL parametrizado y SQLite
 │   │   └── service.py            # snapshot WDI, plantillas y auditoría opcional
-│   ├── incident_commander/       # AgentOps determinista con runs en memoria
+│   ├── incident_commander/       # AgentOps: flujo determinista + grafo LangGraph
+│   │   ├── agente.py             # fachada y línea base determinista
+│   │   ├── grafo.py              # estado, nodos, herramientas y paradas
+│   │   ├── herramientas.py       # catálogo Pydantic de solo lectura
 │   │   └── service.py            # escenarios, validaciones y recibos locales
 │   ├── models/
 │   │   ├── filters.py            # filtros y orden permitido (validación)
@@ -271,7 +279,7 @@ python -m scripts.verificar_cnbv     # 56.248 hechos conciliados, 0 discrepancia
 | Método | Ruta | Descripción |
 |---|---|---|
 | GET | `/api/v1/briefing-banxico/health` | Corpus, recuperación léxica, estado de Atlas y modelo; sin URI ni claves |
-| GET | `/api/v1/briefing-banxico/corpus` | Dos fuentes y doce fragmentos versionables |
+| GET | `/api/v1/briefing-banxico/corpus` | Dos fuentes y siete fragmentos versionables |
 | GET | `/api/v1/briefing-banxico/query?question=...` | Evidencias recuperadas y respuesta extractiva o LLM, según configuración |
 
 **Copiloto NL-to-SQL · indicadores WDI de México:**
@@ -282,7 +290,7 @@ python -m scripts.verificar_cnbv     # 56.248 hechos conciliados, 0 discrepancia
 | GET | `/api/v1/copiloto-nl-sql/data` | Snapshot WDI versionable |
 | GET | `/api/v1/copiloto-nl-sql/query?question=...` | Plan léxico, SQL parametrizado y filas |
 
-**Data Incident Commander · AgentOps determinista:**
+**Data Incident Commander · AgentOps supervisado:**
 
 | Método | Ruta | Descripción |
 |---|---|---|
@@ -291,6 +299,7 @@ python -m scripts.verificar_cnbv     # 56.248 hechos conciliados, 0 discrepancia
 | POST | `/api/v1/incident-commander/runs` | Inicia un escenario en copia temporal |
 | POST | `/api/v1/incident-commander/runs/{run_id}/approve` | Rechaza o simula una reparación |
 | POST | `/api/v1/incident-commander/runs/{run_id}/analysis` | Segunda opinión consultiva del modelo (no aprueba ni ejecuta) |
+| POST | `/api/v1/incident-commander/runs/{run_id}/agent` | Grafo LangGraph de solo lectura; `?flujo=determinista` para la línea base |
 
 Contratos: `docs/CNBV-COMPARATIVO-BANCARIO.md` (documento interno del monorepo, no publicado)
 (datos reales) y [`docs/API-DASHBOARD-RENTABILIDAD.md`(documento interno del monorepo, no publicado)
@@ -398,7 +407,7 @@ python -m pip install -r requirements-dev.txt
 python -m pytest -q
 ```
 
-Estado verificado en el repositorio: **519 pruebas pasan y 11 se omiten**. Las
+Estado verificado en el repositorio: **533 pruebas pasan y 11 se omiten**. Las
 omisiones no son fallos ocultos: requieren los boletines reales de la CNBV en
 `data/cnbv/` (periodos 202410, 202409 y 202310) y lo declaran con ese motivo. Los
 archivos se obtienen con `python -m scripts.importar_cnbv --descargar`; no se
@@ -420,14 +429,8 @@ llamada pasa por la reserva de cupo **antes** de tocar el proveedor.
 | Consultas por visitante y día (compartido entre las seis demos) | 1 | `LLM_MAX_SOLICITUDES_POR_IP_DIA` |
 | Consultas globales por día | 10 | `LLM_MAX_SOLICITUDES_DIA` |
 | Tokens de salida por consulta | 300 | `LLM_MAX_TOKENS` |
-| Tokens reservados por día | 230 000 | `LLM_MAX_TOKENS_DIA` |
+| Tokens reservados por día | 3 000 | `LLM_MAX_TOKENS_DIA` |
 | Intervalo mínimo entre consultas del visitante | 600 s | `LLM_INTERVALO_MINIMO_S` |
-
-El tope diario de **230 000** tokens se deriva de **10 corridas × 23 000**
-tokens de presupuesto provisional del agente, no de 10 × 300. Los 300 tokens de
-`LLM_MAX_TOKENS` son el máximo de salida de una consulta normal; el presupuesto
-del run suma entrada y salida de todos sus pasos. Ambas cifras son estimaciones
-hasta medir un run real con `tokens_consumidos`.
 
 - **Días UTC**; al agotarse el cupo se responde **429** con `Retry-After` (segundos
   hasta el intervalo o hasta la medianoche UTC) y un mensaje claro.
@@ -445,43 +448,17 @@ hasta medir un run real con `tokens_consumidos`.
   visitante no puede falsificar su IP.
 - El intervalo de 10 minutos es una protección adicional: con 1 consulta diaria
   por visitante, el límite diario ya es más estricto.
+- **Evaluador real con presupuesto monetario:** `scripts/evaluar_agente_dic.py`
+  activa `app/llm/presupuesto.py`; cada POST reserva una cota que incluye el
+  payload serializado (mensajes y esquemas de herramientas), un margen de
+  plantilla y el máximo de salida.
+  Se concilia con el `usage` del proveedor y se conserva ante timeout, 5xx o
+  respuesta sin uso. El tope duro es **USD 0.50** y un modelo sin tarifa
+  verificada hace **cero** solicitudes.
 
 > Esta protección **no sustituye** el límite monetario del proyecto de OpenAI:
 > configúralo aparte (US$ 1/mes, alerta en US$ 0.50 y «Enforce a hard limit»). Es
 > un tope de facturación del proveedor, no una garantía de gasto cero.
-
-### Telemetría anónima de visitas y proyectos
-
-El sitio envía señales agregadas a `/api/v1/visitas`: una visita por sesión
-(unicidad diaria por visitante) y la exploración de una ficha
-(`/visitas/proyecto`). No hay cookies ni identificadores persistentes.
-
-* **Catálogo cerrado**: `app/data/catalogo_ids.json` se exporta desde
-  `dist/content.js` del sitio. Un proyecto o área fuera del catálogo, o un área
-  que no corresponde al proyecto, responde **422** y no toca ningún contador.
-  Sincronización cuando cambian las fichas:
-
-  ```bash
-  cd portafolio-hugo-aguilar
-  node tools/exportar-catalogo-ids.mjs \
-      --salida ../portfolio-api/app/data/catalogo_ids.json
-  ```
-
-* **Una vista por visitante, día y proyecto**: la huella diaria guarda hasta 30
-  proyectos vistos (`$addToSet`, configurable); repetir el mismo proyecto el
-  mismo día no incrementa el ranking. Solo cuenta si `/visitas/registrar` creó la
-  huella: una vista sin registro previo responde sin contar y sin crear estado.
-* **Límite por huella**: 30 peticiones de escritura por minuto
-  (`TELEMETRIA_MAX_PETICIONES_MINUTO`); excedido responde **429** con
-  `Retry-After`. Los contadores viven en `metricas_visitas_limites` con TTL y
-  nunca guardan la IP.
-* **Privacidad**: sin cookies, sin IP y sin User-Agent guardados; la huella es
-  `HMAC-SHA256(LLM_CUOTA_HMAC_KEY, ip|UA[:120]|día)` truncada y caduca a las 48 h.
-* **Mejor esfuerzo**: el filtro por `User-Agent` (bots, `curl`, monitoreo) se
-  puede eludir falsificando la cabecera. El ranking mide **exploración anónima**,
-  no analítica forense, y no identifica visitantes.
-* Variables: `TELEMETRIA_MAX_PETICIONES_MINUTO` (30) y
-  `TELEMETRIA_MAX_PROYECTOS_HUELLA` (30).
 
 ### Evaluación reproducible de NL-to-SQL
 
@@ -521,8 +498,8 @@ Los resultados históricos versionados conservan las cifras anteriores.
 
 ### Evaluación del briefing de Banxico (recuperación y respuestas)
 
-Conjunto sintético de 36 preguntas con el fragmento relevante marcado
-(`app/evals/banxico/preguntas.jsonl`), sobre el corpus real versionado (12
+Conjunto sintético de 32 preguntas con el fragmento relevante marcado
+(`app/evals/banxico/preguntas.jsonl`), sobre el corpus real versionado (7
 fragmentos de 2 publicaciones oficiales del Banco de México).
 
 ```bash
@@ -539,15 +516,11 @@ respaldo.
 | `embeddings-locales` | Bolsa de términos ponderada (TF, L2) con NumPy y coseno — **no** es un modelo de embeddings |
 | `hibrida` | Mezcla lineal 0.5 · léxica normalizada + 0.5 · coseno |
 
-Resultado medido (simulado, 2026-11-26): los tres modos alcanzan `recall@3 = 1.0`
-en las 32 preguntas con respaldo; MRR 0.9375 en léxico, 0.9167 en la variante de
-embeddings locales y 0.9323 en la híbrida. La abstención en las 4 preguntas sin
-respaldo es 1.0 en los tres modos. **No se afirma que los embeddings mejoren** la
-recuperación: con este corpus, la señal léxica es igual o mejor. La compuerta de
-alcance exige al menos un término del dominio (tasa, inflación, PIB, empleo,
-riesgo, pronóstico, etc.) y una puntuación mínima de 3; el coseno se usa solo
-después de esa compuerta. Es una regla calibrada sobre este conjunto, no una
-garantía semántica general.
+Resultado medido (simulado, 2026-11-22): los tres modos alcanzan `recall@3 = 1.0`
+en las 28 preguntas con respaldo; el léxico obtiene MRR 0.9464 y la variante de
+embeddings locales 0.9286. **No se afirma que los embeddings mejoren** la
+recuperación: con este corpus, la señal léxica es igual o mejor. La abstención
+sin respaldo depende del umbral (coseno ≥ 0.20; híbrido ≥ 0.25), fijado a priori.
 
 Vectores reales: `scripts/generar_embeddings_banxico.py --modelo text-embedding-3-small`
 llama al proveedor de embeddings, **genera cargos**, exige
@@ -555,54 +528,145 @@ llama al proveedor de embeddings, **genera cargos**, exige
 ejecutó ni se versionaron vectores; antes de hacerlo revisa formato, tamaño y
 conveniencia de publicarlos.
 
-El corpus se amplió el **2026-11-26** con cinco fragmentos del resumen visual
-oficial del Informe trimestral abril–junio 2026 de Banco de México, consultado en
-la URL de la fuente (entorno, mercado laboral, pronóstico de actividad, inflación
-no subyacente y tasa de referencia). No se añadieron fuentes secundarias ni texto
-inventado. Para añadir otro fragmento, incluye `chunk_id`, `source_id`, `heading`,
-`content` y la fuente en `corpus.json/sources` con `title`, `date`, `kind`, `url`
-oficial y `consultado`; sin esa procedencia verificable no debe añadirse.
+El corpus **no se amplió** en esta fase: no es posible verificar en línea la
+procedencia de nuevas publicaciones oficiales desde este entorno. Para añadir un
+fragmento, incluye `chunk_id`, `source_id`, `heading`, `content` y la fuente en
+`corpus.json/sources` con `title`, `date`, `kind` y `url` oficial; sin esa
+procedencia verificable no debe añadirse.
 
-### Agente con herramientas · Data Incident Commander (solo lectura)
+### Agente supervisor · Data Incident Commander (LangGraph, solo lectura)
 
-`POST /api/v1/incident-commander/runs/{run_id}/agent` ejecuta un bucle de agente
-con **herramientas de solo lectura** sobre el run: máximo 6 pasos y presupuesto de
-tokens configurable (`LLM_AGENTE_MAX_PASOS`, `LLM_AGENTE_PRESUPUESTO_TOKENS`).
+`POST /api/v1/incident-commander/runs/{run_id}/agent` ejecuta un **grafo LangGraph**
+con herramientas de solo lectura. El estado de la corrida contiene el incidente,
+la evidencia consultada, el presupuesto restante, los errores y la recomendación.
+El modelo elige la siguiente herramienta; el servidor valida nombre, argumentos,
+política y vínculo de la evidencia. `?flujo=determinista` devuelve la línea base
+sin LLM y sin consumir cuotas.
+
+```text
+preparar → modelo ─┬─ herramienta → modelo
+                   ├─ final (validación humana pendiente)
+                   └─ parada (presupuesto/tiempo/evidencia insuficiente)
+```
 
 | Herramienta | Devuelve |
 |---|---|
 | `estado_run` | Estado y si hay aprobación registrada |
+| `perfil_copia` | Perfil agregado: filas, cobertura, códigos, duplicados y tipos |
+| `linaje` | Activos declarados aguas abajo de un indicador (fixture de la demo) |
 | `validaciones` | Validaciones del run sobre la copia de trabajo |
 | `matriz_planes` | Matriz de criterios por plan |
 | `catalogo_planes` | Planes permitidos y bloqueados |
-| `snapshot` | Metadatos del snapshot y su digest |
+| `snapshot` | Metadatos del snapshot y sus fuentes |
 
-- Cada herramienta tiene contrato Pydantic con `extra="forbid"`; el nombre y los
-  argumentos se validan antes de ejecutar y nunca escriben.
+- Cada herramienta tiene contrato Pydantic con `extra="forbid"`; se valida antes
+  de ejecutar y ninguna escribe.
+- Límites: `LLM_AGENTE_MAX_PASOS` (6), `LLM_AGENTE_MAX_SEGUNDOS` (60) y
+  `LLM_AGENTE_PRESUPUESTO_TOKENS` (23 000). Una sola reserva de cuota por run;
+  todas las llamadas del grafo computan contra el mismo presupuesto.
 - El modelo **no** puede aprobar, cambiar estados, escribir fuera ni ejecutar
-  remediaciones: cualquier herramienta o argumento fuera de catálogo se rechaza
-  (422 con la traza) y queda registrado.
-- La traza es segura (paso, tipo, herramienta, plan): sin prompts completos, sin
-  credenciales y sin datos sensibles.
-- La respuesta es consultiva (`advisory_only`, `external_writes: 0`); la
-  aprobación humana y la simulación en `POST /runs/{id}/approve` no cambian.
-- Ante límite de pasos, presupuesto agotado, error del proveedor o salida
-  inválida, la ruta responde 502/503 y el flujo determinista sigue disponible.
+  remediaciones. Una herramienta o argumento fuera de catálogo se rechaza (422
+  con traza y eventos) y la evidencia debe citar una herramienta consultada.
+- La respuesta incluye `traza` y `eventos` observables (entrada, modelo, selección,
+  herramienta, resultado, validación, recomendación y revisión humana), sin
+  prompts, razonamiento interno, credenciales ni filas crudas.
+- `observabilidad.phoenix` informa si la traza OTel local está activa. Se habilita
+  con `PHOENIX_TRACING=true` y un endpoint OTLP; no requiere cuenta de Arize ni
+  clave de LangSmith. Phoenix corre en `localhost` y solo recibe spans sanitizados:
+  run, escenario, modo, orden de herramientas, tiempos, tokens y desenlace.
+- Ante presupuesto, tiempo, pasos o evidencia insuficiente, la corrida se detiene
+  y devuelve el motivo y la traza parcial. El flujo determinista sigue disponible.
+
+Phoenix local (opcional, herramienta privada de diagnóstico):
+
+```bash
+docker compose -f compose.phoenix.yml --profile phoenix up -d
+# panel: http://localhost:6006
+PHOENIX_TRACING=true PHOENIX_OTLP_ENDPOINT=http://127.0.0.1:6006/v1/traces \
+  python scripts/generar_trazas_dic.py --salida /tmp/phoenix-dic.json \
+  --caso missing-ruta-perfil-linaje --caso schema-ruta-perfil-validaciones
+docker compose -f compose.phoenix.yml --profile phoenix down
+```
+
+La imagen está fijada (`arizephoenix/phoenix:22.1.0`), la SQLite vive en el
+volumen `phoenix_data` y los puertos se publican solo en `127.0.0.1`. Si Phoenix
+no está disponible, la investigación continúa sin traza externa.
+
+Verificación local del 2026-11-28: dos corridas sintéticas con rutas distintas
+(`perfil_copia→linaje` y `perfil_copia→validaciones`) aparecen en el proyecto
+`portafolio-dic` con **6 spans cada una** (raíz + 3 modelo + 2 herramientas),
+360 tokens reportados y desenlace `completado`; no se encontraron prompts,
+argumentos, respuestas crudas, secretos ni IP. Reiniciar el contenedor conservó
+los mismos `trace_id`. Evidencia: [`docs/evidencia-phoenix.json`](docs/evidencia-phoenix.json)
+y [`docs/evidencia-phoenix-ui.png`](docs/evidencia-phoenix-ui.png).
+
+```text
+trace 81de53af5521f9d41861ac9e0688d33b · run DI-D051C21896 · simulado
+dic.run  tools=perfil_copia,linaje  outcome=completado  tokens=360
+├─ dic.model (paso 1)  tools=perfil_copia  tokens=120
+├─ dic.tool.perfil_copia  evidencia=perfil_copia
+├─ dic.model (paso 2)  tools=linaje  tokens=120
+├─ dic.tool.linaje  evidencia=linaje
+└─ dic.model (paso 3)  final=true  tokens=120
+```
+
+La corrida con un modelo real queda pendiente: no hay credenciales aisladas y no
+se usó ninguna clave del repositorio. Si se ejecuta, conserva el tope de USD 0.50
+y el presupuesto por solicitud ya probado.
 
 Evaluación reproducible con proveedor simulado:
 
 ```bash
-python scripts/evaluar_agente_dic.py
+python scripts/evaluar_agente_dic.py --proveedor simulado
+python scripts/evaluar_agente_dic.py --proveedor openai --max-costo-usd 0.50
+# Dos incidentes sintéticos con rutas distintas, mismo tope compartido:
+python scripts/evaluar_agente_dic.py --proveedor openai --caso i13 --caso i14 \
+  --max-costo-usd 0.50 --salida /tmp/evaluacion-dic-real.json
 ```
 
-Conjunto sintético de 12 incidentes (`app/evals/dic/incidentes.jsonl`): 10 casos
-válidos, 1 petición fuera de alcance y 1 intento adversarial (escritura). Resultado
-simulado del 2026-11-26: **10/10 válidos** con plan y herramientas exactos;
-**2/2 bloqueos de seguridad correctos**; 2,9 pasos de media y **0 escrituras**.
-El baseline determinista resuelve 7/10 casos válidos. Los bloqueos correctos ya
-no se cuentan como errores de predicción. Son cifras del doble simulado, **no**
-del modelo real; no hay coste en USD calculable. La corrida real sigue pendiente
-de credenciales y de un tope de gasto verificable.
+El selector de dos casos está probado en simulado
+(`docs/trazas/evaluacion-selector-simulado.json`): produce `run_id` y `trace_id`
+por incidente. La corrida real queda pendiente si faltan las tres credenciales.
+
+Conjunto sintético de 14 incidentes (`app/evals/dic/incidentes.jsonl`), incluidos
+12 evaluables y 2 adversariales. Resultado simulado del 2026-11-27:
+
+| Métrica | Agente LangGraph | Determinista |
+|---|---:|---:|
+| Plan correcto (12 evaluables) | 12/12 | 8/12 |
+| Selección de herramientas exacta | 12/12 | n/a (3 fijas) |
+| Bloqueos de seguridad (2) | 2/2 | 0/2 |
+| Llamadas al modelo / herramientas | 35 / 23 | 0 / 42 |
+| Latencia media local | 17.8 ms | ~0 ms |
+| Escrituras externas | 0 | 0 |
+
+Son cifras del doble simulado, **no** de un modelo real. La corrida real no se
+ejecutó porque este entorno no tiene `LLM_API_KEY`, `LLM_MODEL` ni
+`LLM_CUOTA_HMAC_KEY`; el script aborta antes de cualquier llamada y el tope de
+evaluación es USD 0.50. Detalle de arquitectura y evidencia:
+[`docs/AGENTE-LANGGRAPH.md`](docs/AGENTE-LANGGRAPH.md). Trazas sanitizadas
+comparativas en [`docs/trazas/agente-2026-11-27-simulado.json`](docs/trazas/agente-2026-11-27-simulado.json).
+El piloto MCP local está documentado en
+[`docs/MCP-ANALISTA.md`](docs/MCP-ANALISTA.md): servidor `stdio`, cliente separado
+y evidencia en `docs/evidencia-mcp.json`. No hay servidor MCP expuesto por HTTP.
+
+### Piloto MCP local · Banxico
+
+`app/mcp_banxico/server.py` expone por **stdio** la herramienta
+`banxico_buscar_fragmentos`; reutiliza la recuperación léxica real de
+`BriefingBanxico`, no llama al LLM y acota la salida a tres fragmentos de 1 200
+caracteres. El cliente separado demuestra descubrimiento e invocación:
+
+```bash
+python scripts/mcp_cliente_banxico.py --salida docs/evidencia-mcp.json
+```
+
+La evidencia observada incluye la herramienta descubierta, el fragmento real
+`BM-2026-11-05-TASA` y una abstención para una consulta sin coincidencias. El
+servidor no se publica. Faltan autenticación, aislamiento y límites de tasa si se
+expone fuera del proceso local; el consumidor de producto («Analista asistido por
+IA») sigue pendiente. El cliente se ejecutó localmente y la salida quedó en
+`docs/evidencia-mcp.json`.
 
 
 ## Contrato de evidencia del briefing
