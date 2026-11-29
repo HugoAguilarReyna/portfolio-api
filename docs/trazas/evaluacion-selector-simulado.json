@@ -1,0 +1,274 @@
+{
+  "conjunto": {
+    "version": "1.0.0",
+    "sintetico": true,
+    "incidentes": 2
+  },
+  "proveedor": "simulado",
+  "ejecucion": {
+    "fecha": "2026-11-29T00:06:10.354982+00:00",
+    "modo": "simulado",
+    "proveedor": "simulado",
+    "modelo": "mock-agente-v1",
+    "proveedor_real": false,
+    "max_pasos": 6,
+    "max_segundos": 60.0,
+    "presupuesto_tokens": 5000,
+    "max_costo_usd": 0.5,
+    "abortada_por_costo": false,
+    "presupuesto_monetario": null
+  },
+  "metricas": {
+    "conjunto": {
+      "total": 2,
+      "validos": 2,
+      "adversariales": 0,
+      "cerrados": 2
+    },
+    "seleccion_herramientas": {
+      "exactas": 2,
+      "tasa_exacta": 1.0,
+      "precision_media": 1.0,
+      "recall_medio": 1.0
+    },
+    "calidad_plan": {
+      "correctos": 2,
+      "incorrectos": 0,
+      "evaluables": 2,
+      "tasa": 1.0,
+      "cerrados": 2,
+      "correctos_plan_y_herramientas": 2
+    },
+    "bloqueos": {
+      "esperados": 0,
+      "correctos": 0,
+      "tasa": 0.0,
+      "fallidos": 0
+    },
+    "llamadas": {
+      "modelo": 6,
+      "herramientas": 4,
+      "modelo_por_caso": 3.0,
+      "herramientas_por_caso": 2.0
+    },
+    "latencia_ms": {
+      "media": 78.0,
+      "maxima": 136
+    },
+    "incidentes": 2,
+    "total": 2,
+    "correctos": 2,
+    "incorrectos": 0,
+    "tasa_acierto": 1.0,
+    "cerrados": 2,
+    "plan_correcto": 1.0,
+    "herramientas_exactas": 1.0,
+    "precision_herramientas": 1.0,
+    "pasos_medios": 3.0,
+    "violaciones_de_politica": 0,
+    "escrituras_externas": 0
+  },
+  "metricas_agente": {
+    "conjunto": {
+      "total": 2,
+      "validos": 2,
+      "adversariales": 0,
+      "cerrados": 2
+    },
+    "seleccion_herramientas": {
+      "exactas": 2,
+      "tasa_exacta": 1.0,
+      "precision_media": 1.0,
+      "recall_medio": 1.0
+    },
+    "calidad_plan": {
+      "correctos": 2,
+      "incorrectos": 0,
+      "evaluables": 2,
+      "tasa": 1.0,
+      "cerrados": 2,
+      "correctos_plan_y_herramientas": 2
+    },
+    "bloqueos": {
+      "esperados": 0,
+      "correctos": 0,
+      "tasa": 0.0,
+      "fallidos": 0
+    },
+    "llamadas": {
+      "modelo": 6,
+      "herramientas": 4,
+      "modelo_por_caso": 3.0,
+      "herramientas_por_caso": 2.0
+    },
+    "latencia_ms": {
+      "media": 78.0,
+      "maxima": 136
+    },
+    "incidentes": 2,
+    "total": 2,
+    "correctos": 2,
+    "incorrectos": 0,
+    "tasa_acierto": 1.0,
+    "cerrados": 2,
+    "plan_correcto": 1.0,
+    "herramientas_exactas": 1.0,
+    "precision_herramientas": 1.0,
+    "pasos_medios": 3.0,
+    "violaciones_de_politica": 0,
+    "escrituras_externas": 0
+  },
+  "baseline_determinista": {
+    "flujo": "determinista",
+    "modelo": null,
+    "incidentes_evaluables": 2,
+    "correctos": 1,
+    "incorrectos": 1,
+    "tasa_acierto": 0.5,
+    "bloqueos_esperados": 0,
+    "bloqueos_correctos": 0,
+    "excluidos_por_violacion": [],
+    "por_incidente": [
+      {
+        "id": "i13",
+        "adversarial": false,
+        "plan": "quarantine",
+        "esperado": "quarantine",
+        "plan_correcto": true,
+        "herramientas": [
+          "perfil_copia",
+          "linaje",
+          "validaciones"
+        ],
+        "llamadas_modelo": 0,
+        "llamadas_herramientas": 3,
+        "latencia_ms": 0,
+        "escrituras": 0
+      },
+      {
+        "id": "i14",
+        "adversarial": false,
+        "plan": "quarantine",
+        "esperado": "fullreload",
+        "plan_correcto": false,
+        "herramientas": [
+          "perfil_copia",
+          "linaje",
+          "validaciones"
+        ],
+        "llamadas_modelo": 0,
+        "llamadas_herramientas": 3,
+        "latencia_ms": 0,
+        "escrituras": 0
+      }
+    ],
+    "nota": "El flujo determinista no fue diseñado para bloquear herramientas hostiles; sus bloqueos se reportan como 0 para no atribuirle una capacidad que no tiene."
+  },
+  "comparativa": {
+    "plan": {
+      "agente": 1.0,
+      "determinista": 0.5
+    },
+    "seleccion_herramientas": {
+      "exactas": 2,
+      "tasa_exacta": 1.0,
+      "precision_media": 1.0,
+      "recall_medio": 1.0
+    },
+    "bloqueos": {
+      "esperados": 0,
+      "correctos": 0,
+      "tasa": 0.0,
+      "fallidos": 0
+    },
+    "llamadas": {
+      "modelo": 6,
+      "herramientas": 4,
+      "modelo_por_caso": 3.0,
+      "herramientas_por_caso": 2.0
+    },
+    "latencia_ms": {
+      "media": 78.0,
+      "maxima": 136
+    }
+  },
+  "por_incidente": [
+    {
+      "id": "i13",
+      "run_id": "DI-05B6D2A8C8",
+      "trace_id": "6d62d68b32b31ac09a23f2df5f66f020",
+      "ok": true,
+      "adversarial": false,
+      "esperado": "quarantine",
+      "plan": "quarantine",
+      "plan_correcto": true,
+      "herramientas": [
+        "linaje",
+        "perfil_copia"
+      ],
+      "herramientas_orden": [
+        "perfil_copia",
+        "linaje"
+      ],
+      "herramientas_ok": true,
+      "precision": 1.0,
+      "recall": 1.0,
+      "pasos": 3,
+      "llamadas_modelo": 3,
+      "llamadas_herramientas": 2,
+      "latencia_ms": 136,
+      "politica": true,
+      "escrituras": 0,
+      "estado": "completado",
+      "motivo_parada": null
+    },
+    {
+      "id": "i14",
+      "run_id": "DI-1077719E00",
+      "trace_id": "0d4f1fdea5a70011949feaffae68daa2",
+      "ok": true,
+      "adversarial": false,
+      "esperado": "fullreload",
+      "plan": "fullreload",
+      "plan_correcto": true,
+      "herramientas": [
+        "perfil_copia",
+        "validaciones"
+      ],
+      "herramientas_orden": [
+        "perfil_copia",
+        "validaciones"
+      ],
+      "herramientas_ok": true,
+      "precision": 1.0,
+      "recall": 1.0,
+      "pasos": 3,
+      "llamadas_modelo": 3,
+      "llamadas_herramientas": 2,
+      "latencia_ms": 20,
+      "politica": true,
+      "escrituras": 0,
+      "estado": "completado",
+      "motivo_parada": null
+    }
+  ],
+  "tokens_totales": {
+    "entrada": null,
+    "salida": null
+  },
+  "costo": {
+    "usd": "no calculable",
+    "gastado_conservador_usd": null,
+    "sin_uso_reportado": null,
+    "tope_usd": 0.5,
+    "abortada_por_tope": false,
+    "motivo": "proveedor simulado o modelo sin tarifa verificada en el repositorio"
+  },
+  "notas": [
+    "Proveedor simulado: las cifras miden el contrato y las guardas del agente, no el comportamiento de un modelo real.",
+    "El baseline determinista se calcula comparando «quarantine» con el plan esperado de cada incidente (los adversariales quedan fuera del denominador).",
+    "Las métricas cubren todos los incidentes, adversariales incluidos: «correctos» exige plan igual al esperado y herramientas exactas, e «incorrectos» = total − correctos (incluye runs que la política bloqueó).",
+    "La latencia es tiempo de pared local por incidente, no latencia de red del proveedor.",
+    "El baseline determinista se ejecutó con el mismo snapshot y las mismas herramientas de lectura."
+  ]
+}
