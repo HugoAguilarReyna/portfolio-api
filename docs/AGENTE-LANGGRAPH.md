@@ -190,6 +190,21 @@ Comando reproducible (sin red, sin costo):
 python scripts/evaluar_agente_dic.py --proveedor simulado
 ```
 
+Para una prueba funcional de dos incidentes con rutas distintas:
+
+```bash
+PHOENIX_TRACING=true \
+PHOENIX_OTLP_ENDPOINT=http://127.0.0.1:6006/v1/traces \
+python scripts/evaluar_agente_dic.py --proveedor openai \
+  --caso i13 --caso i14 --max-costo-usd 0.50 \
+  --salida /tmp/evaluacion-dic-real.json
+```
+
+El selector `--caso` está probado con `i13`/`i14`; en simulado produce dos filas
+con `run_id` y `trace_id` en `docs/trazas/evaluacion-selector-simulado.json`.
+La corrida real de esos dos casos queda pendiente de credenciales; el comando
+anterior es el que debe ejecutarse en el entorno seguro.
+
 Conjunto sintético de 14 incidentes, 12 evaluables y 2 adversariales
 (`i09`, `i10`). Resultado del 2026-11-27:
 
@@ -261,7 +276,7 @@ python scripts/mcp_cliente_banxico.py --salida docs/evidencia-mcp.json
 node tools/verificar-agent-flow.mjs
 ```
 
-En la ejecución local: **531 passed, 11 skipped** en la suite completa; **49
+En la ejecución local: **533 passed, 11 skipped** en la suite completa; **51
 pruebas específicas** del agente/evaluación/presupuesto/MCP y **32 comprobaciones**
 del flujo de navegador del sitio. Las 11 omisiones son pruebas de CNBV que requieren boletines
 reales descargados. El entorno de desarrollo requirió un shim local de pyOpenSSL

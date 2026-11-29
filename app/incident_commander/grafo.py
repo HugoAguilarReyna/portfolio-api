@@ -703,5 +703,8 @@ def ejecutar(
                 config={"recursion_limit": max(25, pasos_maximos * 3 + 5)},
             )
         resultado = _resultado(resultado_estado, modelo=str(settings.llm_model))
+        trace_id = observabilidad.trace_id_de_span(span_run)
+        if trace_id:
+            resultado["trace_id"] = trace_id
         observabilidad.anotar_run(span_run, resultado)
         return resultado

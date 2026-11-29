@@ -162,6 +162,7 @@ def _resultado(servicio: IncidentCommander, caso: dict[str, Any], config: Settin
             return {
                 "caso": caso["id"],
                 "run_id": run["run_id"],
+                "trace_id": None,
                 "escenario": caso["escenario"],
                 "modo": "simulado",
                 "modelo": "mock-traza-v1",
@@ -177,6 +178,7 @@ def _resultado(servicio: IncidentCommander, caso: dict[str, Any], config: Settin
     return {
         "caso": caso["id"],
         "run_id": run["run_id"],
+        "trace_id": resultado.get("trace_id"),
         "escenario": caso["escenario"],
         "modo": "simulado",
         "modelo": "mock-traza-v1",

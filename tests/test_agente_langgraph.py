@@ -296,6 +296,7 @@ def test_phoenix_exporta_spans_sanitizados_de_una_corrida(monkeypatch) -> None:
     ):
         assert prohibido not in serializado
     assert resultado["observabilidad"] == {"phoenix": "activado"}
+    assert resultado["trace_id"] == format(raiz.context.trace_id, "032x")
 
 
 def test_phoenix_endpoint_invalido_no_interrumpe(monkeypatch) -> None:

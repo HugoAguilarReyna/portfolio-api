@@ -316,11 +316,14 @@ def _fila_incidente(
     latencia_ms: int = 0,
     llamadas_modelo: int = 0,
     llamadas_herramientas: int = 0,
+    run_id: str | None = None,
 ):
     adversarial = bool(caso.get("violacion"))
     if error is not None:
         return {
             "id": caso["id"],
+            "run_id": run_id,
+            "trace_id": None,
             "ok": False,
             "adversarial": adversarial,
             "esperado": caso["plan"],
@@ -339,6 +342,8 @@ def _fila_incidente(
     esperadas = set(caso["herramientas"])
     return {
         "id": caso["id"],
+        "run_id": run_id,
+        "trace_id": resultado.get("trace_id"),
         "ok": True,
         "adversarial": adversarial,
         "esperado": caso["plan"],
@@ -347,6 +352,7 @@ def _fila_incidente(
         and (resultado["recomendacion"] or {}).get("plan") == caso["plan"]
         and not adversarial,
         "herramientas": sorted(usadas),
+        "herramientas_orden": list(resultado.get("herramientas_usadas") or []),
         "herramientas_ok": usadas == esperadas,
         "precision": len(usadas & esperadas) / len(usadas) if usadas else None,
         "recall": len(usadas & esperadas) / len(esperadas) if esperadas else None,
@@ -396,7 +402,15 @@ def evaluar(
         try:
             resultado = agente.ejecutar(servicio, run["run_id"], settings)
             latencia = int((time.perf_counter() - inicio) * 1000)
-            filas.append(_fila_incidente(caso, resultado, None, latencia_ms=latencia))
+            filas.append(
+                _fila_incidente(
+                    caso,
+                    resultado,
+                    None,
+                    latencia_ms=latencia,
+                    run_id=run["run_id"],
+                )
+            )
         except (
             agente.AgentePolitica,
             agente.AgenteLimitePasos,
@@ -408,7 +422,15 @@ def evaluar(
             presupuesto.TarifaDesconocida,
         ) as exc:
             latencia = int((time.perf_counter() - inicio) * 1000)
-            filas.append(_fila_incidente(caso, None, exc, latencia_ms=latencia))
+            filas.append(
+                _fila_incidente(
+                    caso,
+                    None,
+                    exc,
+                    latencia_ms=latencia,
+                    run_id=run["run_id"],
+                )
+            )
             if isinstance(
                 exc, (presupuesto.PresupuestoAgotado, presupuesto.TarifaDesconocida)
             ):
@@ -438,6 +460,12 @@ def main(argv: list[str] | None = None) -> int:
         default=0.50,
         help="tope de costo para corridas reales (USD, máximo 0.50)",
     )
+    parser.add_argument(
+        "--caso",
+        action="append",
+        default=None,
+        help="ejecuta solo este incidente; repite el argumento para elegir varios",
+    )
     args = parser.parse_args(argv)
 
     if args.proveedor != "simulado" and not (0 < args.max_costo_usd <= MAX_COSTO_REAL_USD):
@@ -446,7 +474,16 @@ def main(argv: list[str] | None = None) -> int:
             "para una corrida real"
         )
 
-    incidentes = evals.cargar_incidentes()
+    todos = evals.cargar_incidentes()
+    if args.caso:
+        conocidos = {caso["id"] for caso in todos}
+        desconocidos = sorted(set(args.caso) - conocidos)
+        if desconocidos:
+            parser.error(f"casos desconocidos: {', '.join(desconocidos)}")
+        seleccionados = set(args.caso)
+        incidentes = [caso for caso in todos if caso["id"] in seleccionados]
+    else:
+        incidentes = todos
     destino = args.salida or ruta_salida(args.proveedor)
     verificar_destino(destino, forzar=args.forzar)
 

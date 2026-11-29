@@ -146,6 +146,17 @@ def modo_para_modelo(modelo: str) -> str:
     return "simulado" if ("mock" in nombre or "simulad" in nombre) else "real"
 
 
+def trace_id_de_span(span: Any) -> str | None:
+    """Devuelve el trace_id hexadecimal del span raíz, si existe."""
+    if span is None:
+        return None
+    try:
+        trace_id = span.get_span_context().trace_id
+        return format(int(trace_id), "032x") if trace_id else None
+    except Exception:
+        return None
+
+
 def _forzar_exportacion() -> None:
     proveedor = _PROVEEDOR
     if proveedor is None:

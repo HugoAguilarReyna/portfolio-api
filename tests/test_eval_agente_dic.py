@@ -216,6 +216,44 @@ def test_proveedor_real_sin_credenciales_falla_antes_de_empezar(
     assert not salida.exists()
 
 
+def test_selector_de_casos_limita_la_corrida(tmp_path) -> None:
+    modulo = cargar_script()
+    salida = tmp_path / "dos-casos.json"
+    codigo = modulo.main(
+        [
+            "--proveedor",
+            "simulado",
+            "--salida",
+            str(salida),
+            "--caso",
+            "i13",
+            "--caso",
+            "i14",
+        ]
+    )
+    assert codigo == 0
+    datos = json.loads(salida.read_text(encoding="utf-8"))
+    assert [fila["id"] for fila in datos["por_incidente"]] == ["i13", "i14"]
+    assert datos["conjunto"]["incidentes"] == 2
+    casos = {caso["id"]: caso for caso in evals.cargar_incidentes()}
+    assert {casos[fila["id"]]["escenario"] for fila in datos["por_incidente"]} == {
+        "missing",
+        "schema",
+    }
+
+
+def test_selector_rechaza_caso_desconocido(tmp_path, capsys) -> None:
+    modulo = cargar_script()
+    salida = tmp_path / "invalido.json"
+    with pytest.raises(SystemExit) as excinfo:
+        modulo.main(
+            ["--proveedor", "simulado", "--salida", str(salida), "--caso", "no-existe"]
+        )
+    assert excinfo.value.code == 2
+    assert "casos desconocidos" in capsys.readouterr().err
+    assert not salida.exists()
+
+
 def test_tope_real_no_puede_superar_050_usd(tmp_path, monkeypatch) -> None:
     modulo = cargar_script()
     env_real(monkeypatch)

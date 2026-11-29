@@ -407,7 +407,7 @@ python -m pip install -r requirements-dev.txt
 python -m pytest -q
 ```
 
-Estado verificado en el repositorio: **531 pruebas pasan y 11 se omiten**. Las
+Estado verificado en el repositorio: **533 pruebas pasan y 11 se omiten**. Las
 omisiones no son fallos ocultos: requieren los boletines reales de la CNBV en
 `data/cnbv/` (periodos 202410, 202409 y 202310) y lo declaran con ese motivo. Los
 archivos se obtienen con `python -m scripts.importar_cnbv --descargar`; no se
@@ -619,7 +619,14 @@ Evaluación reproducible con proveedor simulado:
 ```bash
 python scripts/evaluar_agente_dic.py --proveedor simulado
 python scripts/evaluar_agente_dic.py --proveedor openai --max-costo-usd 0.50
+# Dos incidentes sintéticos con rutas distintas, mismo tope compartido:
+python scripts/evaluar_agente_dic.py --proveedor openai --caso i13 --caso i14 \
+  --max-costo-usd 0.50 --salida /tmp/evaluacion-dic-real.json
 ```
+
+El selector de dos casos está probado en simulado
+(`docs/trazas/evaluacion-selector-simulado.json`): produce `run_id` y `trace_id`
+por incidente. La corrida real queda pendiente si faltan las tres credenciales.
 
 Conjunto sintético de 14 incidentes (`app/evals/dic/incidentes.jsonl`), incluidos
 12 evaluables y 2 adversariales. Resultado simulado del 2026-11-27:

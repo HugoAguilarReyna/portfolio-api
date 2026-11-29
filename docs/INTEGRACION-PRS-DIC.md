@@ -7,6 +7,13 @@ Instantánea de revisión: **2026-11-28**. Los PR de esta ronda son:
 | portfolio-api | #4 | `feat/dic-langgraph-agent` | `7036255` | `ccb3b9f` (`main`) |
 | portafolio-hugo-aguilar | #8 | `feat/dic-agent-flow` | `4ec2cd6` | `a1ae6ac` (`main`) |
 
+Estado efectivo de las PR de auditoría el 2026-11-28:
+
+| Repo | PR | Cabeza | Estado |
+|---|---|---|---|
+| portfolio-api | #3 | `70026ba` | abierta, CI `Dominio sin infraestructura` en fallo; requiere rebase |
+| portafolio-hugo-aguilar | #7 | `c61b68e` | abierta, `mergeable=false/dirty`, CI `Integridad del sitio` en fallo |
+
 Los SHA son la cabeza funcional revisada; la rama puede avanzar con commits de
 documentación posteriores.
 
@@ -84,6 +91,17 @@ eliminar su panel `/agent` antes de mergear. Los cambios de #7 ajenos a DIC
 2. Rebasear #3 y #7 después; en #3 conservar sus métricas/telemetría y adaptar el
    presupuesto por POST; en #7 descartar el panel `/agent` duplicado y conservar
    catálogo/telemetría/fichas.
+
+Con el estado comprobado el 2026-11-28, **#3 y #7 no están listos para entrar
+delante de #4/#8**: #3 tiene CI en fallo y #7 está dirty y también falla
+integridad. Por tanto, el orden efectivo es:
+
+1. mergear **API #4** y **Sitio #8** (ambos clean y con CI en verde);
+2. rebasar **API #3** sobre `main`; resolver su fallo de dominio y conservar el
+   presupuesto por run junto al presupuesto por POST de #4;
+3. rebasar **Sitio #7**; retirar su panel `agent-button` duplicado, conservar
+   catálogo/telemetría/fichas, regenerar evidencia y dejar una sola interfaz
+   `/agent` (la pestaña de #8).
 
 En ningún caso se debe mergear #3 o #7 sin volver a ejecutar sus pruebas después
 del rebase: #3 cambia el conjunto de evaluación y #7 cambia la UI/evidencia.
