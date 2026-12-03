@@ -13,7 +13,7 @@ import pytest
 from fastapi import Depends, FastAPI
 from fastapi.testclient import TestClient
 
-from app.analisis import dockmind, kilometro_cero, ripple_room
+from app.analisis import dockmind, dockmind_comparacion, kilometro_cero, ripple_room
 from app.api.v1.routes import dockmind as ruta_dockmind
 from app.api.v1.routes import kilometro_cero as ruta_kilometro
 from app.api.v1.routes import ripple_room as ruta_ripple
@@ -301,6 +301,131 @@ def test_dockmind_rechaza_opciones_fuera_del_catalogo(monkeypatch) -> None:
             dockmind.analizar(ajustes(), contexto_dockmind())
 
 
+# --------------------------------------------------- DockMind · comparación
+def contexto_comparacion(**extra) -> dict:
+    metricas_base = {
+        "servicio_pct": 86.65,
+        "perdidas_u": 13877,
+        "compra_mxn": 13630146,
+        "ordenes": 363,
+        "sku_compra_u": 2208,
+        "sku_perdidas_u": 106,
+    }
+    metricas_efectivo = {
+        "servicio_pct": 86.65,
+        "perdidas_u": 13877,
+        "compra_mxn": 13327140,
+        "ordenes": 363,
+        "sku_compra_u": 2184,
+        "sku_perdidas_u": 106,
+    }
+    datos = {
+        "escenario": {"id": "base", "nombre": "Operación base", "parametros": {"presupuesto": 16_100_000}},
+        "sku": {
+            "sku": "A01",
+            "nombre": "Café de especialidad",
+            "categoria": "Alimentos",
+            "lead": 2,
+            "pack": 24,
+            "stock": 430,
+            "precio": 128.25,
+            "costo": 95,
+        },
+        "pronostico": {"metodo": "ensamble local", "wape": 4.25, "mae": 7.53, "horizonte": 12},
+        "restricciones": {"presupuesto": 16_100_000.0, "buffer_dias": 24},
+        "suficiente": True,
+        "motivo_insuficiente": "",
+        "alternativas": [
+            {
+                "id": "base",
+                "nombre": "Proteger servicio",
+                "politica": "colchón alto",
+                "buffer": 1.65,
+                "plan_compra": [{"semana": 3, "cantidad": 264, "costo": 25080.0}],
+                "metricas": {"valores": metricas_base},
+            },
+            {
+                "id": "efectivo",
+                "nombre": "Conservar efectivo",
+                "politica": "colchón bajo",
+                "buffer": 0.5,
+                "plan_compra": [{"semana": 3, "cantidad": 240, "costo": 22800.0}],
+                "metricas": {"valores": metricas_efectivo},
+            },
+        ],
+    }
+    datos.update(extra)
+    return datos
+
+
+def plan_comparacion(**extra) -> dict:
+    datos = {
+        "explicacion": "Conservar efectivo mantiene el mismo servicio y reduce el gasto.",
+        "evidencia": [
+            "Servicio 86.65% en ambas alternativas.",
+            "Compra de 13.33 M contra 13.63 M: 303,006 MXN menos.",
+        ],
+        "riesgos": ["El colchón bajo depende de que el pronóstico no se quede corto."],
+        "recomendacion": {
+            "alternativa_id": "efectivo",
+            "justificacion": "Igual servicio proyectado con menor gasto de compra.",
+        },
+    }
+    datos.update(extra)
+    return datos
+
+
+def test_dockmind_comparacion_valida_y_recomienda(monkeypatch) -> None:
+    capturado = {}
+
+    def falso(settings, payload, *, timeout=None):
+        capturado["payload"] = payload
+        return sobre(plan_comparacion())
+
+    monkeypatch.setattr(cliente, "post_chat", falso)
+    salida = dockmind_comparacion.analizar(ajustes(), contexto_comparacion())
+
+    assert salida["modo"] == "openai"
+    assert salida["recomendacion"]["alternativa_id"] == "efectivo"
+    assert salida["sin_consulta_proveedor"] is False
+    assert salida["no_ordena_compras"] is True
+    assert salida["no_modifica_inventario"] is True
+    assert salida["origen_metricas"] == "simulacion_navegador"
+    assert salida["metricas_recalculadas"] is False
+    assert salida["metricas_verificadas_servidor"] is False
+    assert "efectivo" in capturado["payload"]["messages"][1]["content"]
+    assert "clave-ficticia-de-prueba" not in json.dumps(capturado["payload"])
+
+
+def test_dockmind_comparacion_rechaza_recomendacion_ajena(monkeypatch) -> None:
+    monkeypatch.setattr(
+        cliente,
+        "post_chat",
+        lambda *a, **k: sobre(plan_comparacion(recomendacion={"alternativa_id": "equilibrio", "justificacion": "x"})),
+    )
+    with pytest.raises(cliente.LlmRespuestaInvalida, match="alternativa recibida"):
+        dockmind_comparacion.analizar(ajustes(), contexto_comparacion())
+
+
+def test_dockmind_comparacion_insuficiente_no_llama_al_modelo(monkeypatch) -> None:
+    def falso(*args, **kwargs):
+        raise AssertionError("no debe llamar al proveedor")
+
+    monkeypatch.setattr(cliente, "post_chat", falso)
+    datos = contexto_comparacion(
+        suficiente=False,
+        motivo_insuficiente="El presupuesto no financia la reposición de A01.",
+    )
+    salida = dockmind_comparacion.analizar(ajustes(), datos)
+    assert salida["modo"] == "determinista_sin_llm"
+    assert salida["sin_consulta_proveedor"] is True
+    assert salida["recomendacion"] is None
+    assert "presupuesto" in salida["abstencion"]["motivo"].lower()
+    assert salida["origen_metricas"] == "simulacion_navegador"
+    assert salida["metricas_recalculadas"] is False
+    assert salida["metricas_verificadas_servidor"] is False
+
+
 # ------------------------------------------------------------ rutas HTTP
 def _app(rutas, settings: Settings) -> TestClient:
     app = FastAPI()
@@ -355,6 +480,53 @@ def test_rutas_de_ripple_y_dockmind(monkeypatch) -> None:
     excesivo = contexto_dockmind()
     excesivo["plan_compra"] = [{"semana": i, "cantidad": 1, "costo": 1.0} for i in range(27)]
     assert otro.post("/api/v1/dockmind/analisis", json=excesivo).status_code == 422
+
+
+def test_ruta_comparacion_200_422_abstencion_y_sin_llm(monkeypatch) -> None:
+    monkeypatch.setattr(cliente, "post_chat", lambda *a, **k: sobre(plan_comparacion()))
+    sitio = _app([ruta_dockmind], ajustes())
+    ok = sitio.post("/api/v1/dockmind/comparacion", json=contexto_comparacion())
+    assert ok.status_code == 200
+    assert ok.json()["recomendacion"]["alternativa_id"] == "efectivo"
+
+    duplicado = contexto_comparacion()
+    duplicado["alternativas"] = [duplicado["alternativas"][0], duplicado["alternativas"][0]]
+    assert sitio.post("/api/v1/dockmind/comparacion", json=duplicado).status_code == 422
+
+    ajeno = contexto_comparacion()
+    ajeno["alternativas"][1]["id"] = "regalar_inventario"
+    assert sitio.post("/api/v1/dockmind/comparacion", json=ajeno).status_code == 422
+
+    sin_evidencia = contexto_comparacion(
+        suficiente=False,
+        motivo_insuficiente="El presupuesto no financia la reposición de A01.",
+    )
+    abierto = sitio.post("/api/v1/dockmind/comparacion", json=sin_evidencia)
+    assert abierto.status_code == 200
+    assert abierto.json()["modo"] == "determinista_sin_llm"
+    assert abierto.json()["recomendacion"] is None
+
+    sin = _app([ruta_dockmind], ajustes(**SIN_LLM))
+    assert sin.post("/api/v1/dockmind/comparacion", json=contexto_comparacion()).status_code == 503
+
+    monkeypatch.setattr(
+        cliente,
+        "post_chat",
+        lambda *a, **k: sobre(plan_comparacion(recomendacion={"alternativa_id": "equilibrio", "justificacion": "x"})),
+    )
+    assert sitio.post("/api/v1/dockmind/comparacion", json=contexto_comparacion()).status_code == 502
+
+
+def test_abstencion_comparacion_no_consume_cuota(monkeypatch) -> None:
+    monkeypatch.setattr(cliente, "post_chat", lambda *a, **k: sobre(plan_comparacion()))
+    sitio = _app([ruta_dockmind], ajustes(llm_consultas_por_minuto=1))
+    sin_evidencia = contexto_comparacion(
+        suficiente=False,
+        motivo_insuficiente="El presupuesto no financia la reposición de A01.",
+    )
+    assert sitio.post("/api/v1/dockmind/comparacion", json=sin_evidencia).status_code == 200
+    assert sitio.post("/api/v1/dockmind/comparacion", json=contexto_comparacion()).status_code == 200
+    assert sitio.post("/api/v1/dockmind/comparacion", json=contexto_comparacion()).status_code == 429
 
 
 def test_limite_de_frecuencia_responde_429(monkeypatch) -> None:
