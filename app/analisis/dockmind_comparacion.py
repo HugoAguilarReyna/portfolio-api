@@ -1,9 +1,9 @@
 """DockMind · comparación consultiva de dos políticas ya calculadas.
 
 El motor del navegador calcula el plan base y una alternativa de colchón. Esta
-capa recibe ambos resultados, valida que las métricas sean coherentes y pide al
-modelo una recomendación consultiva. No recalcula compras, no ordena pedidos y
-no modifica inventario.
+capa recibe ambos resultados, valida su forma y los identificadores, y pide al
+modelo una recomendación consultiva. No recalcula ni verifica las cifras, no
+ordena pedidos y no modifica inventario.
 
 Si la evidencia no alcanza (por ejemplo, presupuesto agotado o alternativas
 idénticas), la abstención es determinista y no consume proveedor ni cuota.
@@ -23,8 +23,10 @@ SISTEMA = (
     "ya calculadas por un motor determinista para un SKU y una red de 48 SKU. "
     "Cada alternativa incluye política, presupuesto, plan de compra y métricas "
     "observadas: servicio proyectado, unidades no cubiertas, gasto, órdenes y "
-    "métricas del SKU. Compara solo esas cifras. Recomienda exactamente una de "
-    "las alternativas recibidas y explica qué métrica sostiene la elección. "
+    "métricas del SKU. Las cifras provienen de una simulación del navegador: "
+    "úsalas como evidencia recibida, nunca como cifras verificadas por el "
+    "servidor. Compara solo esas cifras. Recomienda exactamente una de las "
+    "alternativas recibidas y explica qué métrica sostiene la elección. "
     "Devuelve SOLO JSON con el esquema "
     '{"explicacion":"...","evidencia":["..."],"riesgos":["..."],'
     '"recomendacion":{"alternativa_id":"<id recibido>","justificacion":"..."}}. '
@@ -55,6 +57,9 @@ def _abstencion(motivo: str) -> dict[str, Any]:
         "no_modifica_inventario": True,
         "advisory_only": True,
         "sin_consulta_proveedor": True,
+        "origen_metricas": "simulacion_navegador",
+        "metricas_recalculadas": False,
+        "metricas_verificadas_servidor": False,
         "aviso": "simulacion",
     }
 
@@ -123,6 +128,9 @@ def analizar(settings: Settings, contexto: dict[str, Any]) -> dict[str, Any]:
         "no_modifica_inventario": True,
         "advisory_only": True,
         "sin_consulta_proveedor": False,
+        "origen_metricas": "simulacion_navegador",
+        "metricas_recalculadas": False,
+        "metricas_verificadas_servidor": False,
         "aviso": "simulacion",
         "uso": cliente.uso(sobre),
         "cargos_posibles": True,

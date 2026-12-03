@@ -390,6 +390,9 @@ def test_dockmind_comparacion_valida_y_recomienda(monkeypatch) -> None:
     assert salida["sin_consulta_proveedor"] is False
     assert salida["no_ordena_compras"] is True
     assert salida["no_modifica_inventario"] is True
+    assert salida["origen_metricas"] == "simulacion_navegador"
+    assert salida["metricas_recalculadas"] is False
+    assert salida["metricas_verificadas_servidor"] is False
     assert "efectivo" in capturado["payload"]["messages"][1]["content"]
     assert "clave-ficticia-de-prueba" not in json.dumps(capturado["payload"])
 
@@ -418,6 +421,9 @@ def test_dockmind_comparacion_insuficiente_no_llama_al_modelo(monkeypatch) -> No
     assert salida["sin_consulta_proveedor"] is True
     assert salida["recomendacion"] is None
     assert "presupuesto" in salida["abstencion"]["motivo"].lower()
+    assert salida["origen_metricas"] == "simulacion_navegador"
+    assert salida["metricas_recalculadas"] is False
+    assert salida["metricas_verificadas_servidor"] is False
 
 
 # ------------------------------------------------------------ rutas HTTP
